@@ -1,0 +1,22 @@
+# Core (CPU-capable: data, registry, traditional edits, EDA, ELA baseline, metrics, tests)
+numpy>=1.26
+pandas>=2.1
+pillow>=10.0
+opencv-python-headless>=4.9
+scikit-learn>=1.4
+matplotlib>=3.8
+pyyaml>=6.0
+imagehash>=4.3
+datasets>=2.18          # CORD v2 from the Hugging Face Hub
+tabulate>=0.9           # markdown tables in the EDA summary
+pytest>=8.0
+
+# Training / generative editing (GPU: Colab / Kaggle T4)
+torch>=2.2
+transformers>=4.40      # SegFormer (nvidia/mit-b2)
+diffusers>=0.30         # SD / SDXL / FLUX inpainting
+accelerate>=0.30
+bitsandbytes>=0.43      # 4-bit FLUX.1-Fill (held-out generator only)
+easyocr>=1.7            # QC: is the target text readable?
+# AnyText runs through ModelScope; install in its own step (see README) because it pins old versions:
+# modelscope==1.10.0

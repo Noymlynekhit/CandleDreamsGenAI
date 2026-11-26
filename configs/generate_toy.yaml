@@ -1,0 +1,17 @@
+# CPU dry run on the toy receipts: exercises registry -> planning -> edit -> QC -> metadata.
+registry: data/samples/toy/registry.jsonl
+source_root: data/samples/toy
+out_dir: data/samples/toy_generated
+seed: 7
+splits: [train, dev, test_id]
+include_authentic: true
+postprocess:
+  p_jpeg: 0.8
+  jpeg_quality: [70, 95]
+  rescale_choices: [1.0, 1.0, 0.9, 0.75]
+  noise_choices: [0.0, 0.0, 1.0, 2.0]
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+editors:
+  - type: text_rerender

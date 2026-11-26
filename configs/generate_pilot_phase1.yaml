@@ -1,0 +1,35 @@
+# Pilot Phase 1 (proposal v5, slide 10): 20 TRAIN receipts x 3 editors, every sample inspected by hand.
+# Goal: (1) does each generator produce a believable field rewrite, (2) seconds/image on a T4,
+# (3) AnyText input conventions (draw_pos polarity, output size). Nothing here is used for training.
+registry: data/processed/cord/registry.jsonl
+source_root: data/raw/cord
+out_dir: data/processed/pilot_phase1
+seed: 1234
+splits: [train]
+max_docs_per_split: {train: 20}
+include_authentic: true
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr          # recorded for every sample; NOT used to reject in Phase 1
+  max_cer: null
+editors:
+  - type: text_rerender                       # condition A
+  - type: diffusion                           # condition B, text-agnostic generator
+    backend: sdxl_inpaint
+    model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    context: 512
+    steps: 30
+    guidance: 7.5
+  - type: anytext                             # condition B, text-aware generator
+    font_path: null        # null = AnyText's bundled font
+    steps: 20
+  # Fallback if AnyText cannot be installed (see notebook step 4) -- comment out `anytext` above, use this:
+  # - type: glyph_diffusion
+  #   backend: sdxl_inpaint
+  #   model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+  #   strength: 0.55
+  #   context: 512
+  #   steps: 30

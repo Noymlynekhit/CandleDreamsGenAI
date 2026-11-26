@@ -1,0 +1,20 @@
+# Condition B: SegFormer-B2 fine-tuned on GENERATIVE (AnyText) edits only (+ matched authentic pages).
+run_name: segformer_b2_B_anytext
+data_dir: data/processed/interim_v1
+out_dir: results/checkpoints
+seed: 0                  # repeated runs: --seed 0 / 1 / 2
+backbone: nvidia/mit-b2
+pretrained: true
+train_editors: [anytext]
+dev_editors: [text_rerender, sdxl_inpaint, anytext]   # selection on all edit types = no peeking at one generator
+crop: 512
+p_roi: 0.7
+crops_per_image: 4
+batch_size: 8            # T4 16 GB with AMP; lower to 4 if OOM
+num_workers: 2
+epochs: 15
+lr: 6.0e-5
+weight_decay: 0.01
+pos_weight: 10.0
+patience: 4
+max_dev: 300

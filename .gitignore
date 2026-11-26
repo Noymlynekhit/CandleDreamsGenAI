@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+# large / regenerable artefacts -- keep only samples and metadata in git
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/samples/toy/images/
+data/samples/toy_generated/
+results/checkpoints/
+results/error_analysis/
+*.pt
+*.safetensors
+
+# local environments and third-party checkouts (Windows/local GPU setup)
+.venv/
+.venv-*/
+third_party/
+.pytest_cache/

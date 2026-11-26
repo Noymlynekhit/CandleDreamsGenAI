@@ -1,0 +1,16 @@
+# CPU smoke test on the toy dataset: tiny random SegFormer, 1 epoch. Checks the loop, not the science.
+run_name: smoke
+data_dir: data/samples/toy_generated
+out_dir: results/checkpoints
+seed: 0
+pretrained: false
+train_editors: [text_rerender]
+crop: 128
+p_roi: 0.7
+crops_per_image: 2
+batch_size: 4
+num_workers: 0
+epochs: 1
+lr: 3.0e-4
+pos_weight: 10.0
+patience: 1

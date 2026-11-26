@@ -1,0 +1,35 @@
+# Pilot Phase 2: 200 receipts stratified over splits. Measures QC pass rates per editor (the go/no-go gate).
+# Gate: OCR-readable target text in >= 70% of AnyText edits (provisional), pair-complete rate reported.
+
+registry: data/processed/cord/registry.jsonl
+source_root: data/raw/cord
+out_dir: data/processed/pilot_phase2
+seed: 1234
+splits: [train, dev, test_id]
+max_docs_per_split: {train: 140, dev: 30, test_id: 30}
+include_authentic: true
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr          # recorded; rejection threshold decided after Phase 1
+  max_cer: null
+editors:
+  - type: text_rerender                       # condition A
+  - type: diffusion                           # condition B, text-agnostic generator
+    backend: sdxl_inpaint
+    model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    context: 512
+    steps: 30
+    guidance: 7.5
+  - type: anytext                             # condition B, text-aware generator
+    font_path: null        # null = AnyText's bundled font
+    steps: 20
+  # Fallback if AnyText cannot be installed (see notebook step 4) -- comment out `anytext` above, use this:
+  # - type: glyph_diffusion
+  #   backend: sdxl_inpaint
+  #   model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+  #   strength: 0.55
+  #   context: 512
+  #   steps: 30

@@ -1,0 +1,2 @@
+epoch,step,train_loss,dev_auroc,dev_pixel_f1,lr,seconds
+0,15,1.5548359274864196,0.49999999999999994,0.00949689089881289,0.0,28
