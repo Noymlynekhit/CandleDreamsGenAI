@@ -1,0 +1,67 @@
+# Interim handoff: dataset ready, SegFormer A vs B next
+
+Status on 26 Nov 2026. Data side (Sean) is done for the interim; training and evaluation (Noy) start here.
+Every number below comes from files in `results/` or `data/processed/`, nothing is typed by hand.
+
+## 1. What exists
+
+| Item | Path | Notes |
+|---|---|---|
+| Source receipts | `data/raw/cord/` (1.5 GB) | CORD v2, all 1,000, resized to 1,000 px wide |
+| Registry + splits | `data/processed/cord/registry.jsonl` | 920 near-duplicate groups; train 773 / dev 112 / test_id 115 |
+| **Interim dataset** | `data/processed/interim_v1/` (3.8 GB) | per receipt: authentic + A `text_rerender` + B `glyph_sdxl_inpaint` (strength 0.45); 3,000 samples, 0 QC rejects |
+| Held-out generator test | `data/processed/heldout_anytext_test/` | AnyText edits of the 115 test_id receipts, same field/target/box as A and B |
+| **Leakage ban list** | `data/processed/aiforge_banlist.json` | 527 CORD receipts behind AIForge-Doc T2/T3 test images; excluded from train/dev |
+| AIForge-Doc test sets | `data/raw/aiforge_v1/`, `data/raw/aiforge_v2/` | T2/T3. **Sealed** until the model and protocol are frozen |
+| Pilot results | `results/metrics/pilot_phase2_gate.txt`, `visuals/result_figures/pilot_phase1_editors.png` | editor choice evidence |
+| EDA | `visuals/result_figures/eda_interim_v1/` | 8 checks; interpretations still to write (TODO lines) |
+| Baseline ELA (dev) | `results/metrics/ela_dev.json` | AUROC 0.502 (chance), pixel IoU 0.01 |
+
+After the ban: **train 372 receipts, dev 51**, test_id 115 (T1 is our own test and needs no ban).
+
+## 2. Decisions made (and why), for the "changes since proposal" slide
+
+1. **Edit region = the text field's box** (widened to fit the new text), label = that whole box, pages normalised to 1,000 px.
+   Proposal slide 5 had fixed squares. The field box matches AIForge-Doc's whole-field masks (our T2/T3).
+2. **Plain SDXL inpainting dropped**: OCR read the intended text in 2/19 pilot edits (it erases fields).
+3. **B = glyph-guided SDXL** (render the text, regenerate at strength 0.45): the proposal's named fallback
+   (slide 10). Strength sweep on 20 receipts: 0.55 → 11/20, 0.45 → 15/20, 0.35 → 19/20 OCR-readable.
+   0.45 passes the gate while keeping more generative regeneration than 0.35.
+4. **AnyText failed the Phase 2 gate** (34% readable at CER ≤ 0.2 on 200 receipts; A 94%, glyph-SDXL 73%).
+   It is therefore not trained on; it is a **held-out test generator** for an early unseen-generator check on T1.
+5. **AIForge-Doc overlap**: 527 of 1,000 CORD receipts are sources of T2/T3 test images (pHash match, median
+   distance 2/256; CORD also contains exact duplicates across its own splits). Banned from train/dev now; for the
+   final, add WildReceipt/SROIE receipts that are not in any AIForge test set to restore the budget.
+
+## 3. Commands (from `finshield-ai/`, main env `.venv`)
+
+Train A and B (seed 0 first; seeds 1 and 2 for the final). Both configs use the ban list and identical settings:
+```powershell
+.venv\Scripts\python.exe -m src.training.train --config configs/train_segformer_A.yaml --seed 0
+.venv\Scripts\python.exe -m src.training.train --config configs/train_segformer_B_glyph.yaml --seed 0
+```
+Evaluate on dev (thresholds are fit here and frozen for test):
+```powershell
+.venv\Scripts\python.exe -m src.evaluation.evaluate --model segformer --ckpt results/checkpoints/segformer_b2_A_s0/best.pt --data data/processed/interim_v1 --split dev --exclude-docs-file data/processed/aiforge_banlist.json --run-name segA_s0_dev
+.venv\Scripts\python.exe -m src.evaluation.evaluate --model segformer --ckpt results/checkpoints/segformer_b2_B_glyph_s0/best.pt --data data/processed/interim_v1 --split dev --exclude-docs-file data/processed/aiforge_banlist.json --run-name segB_s0_dev
+```
+Paired A vs B difference (H2 statistic) and tables:
+```powershell
+.venv\Scripts\python.exe -m src.evaluation.compare --a results/predictions/segA_s0_dev.csv --b results/predictions/segB_s0_dev.csv --out results/metrics/compare_dev.json
+.venv\Scripts\python.exe scripts/make_tables.py --metrics results/metrics/*.json --out results/tables
+```
+
+## 4. Open items
+
+| Task | Owner | Notes |
+|---|---|---|
+| SegFormer A and B, seed 0, dev metrics | Noy (to confirm) | ~15 epochs each on the RTX 5060 Ti; time per run not measured yet |
+| TruFor zero-shot baseline | Noy | slide 11; needs its own setup |
+| EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
+| ≥ 3 papers table, error analysis, completion plan slides | both | interim guide parts 2, 5, 6 |
+| GitHub push + repo rename | Sean | not pushed yet; data folders are git-ignored |
+
+Sharing the data: `data/` is not in git (size, licences). Either train on Sean's PC, or zip
+`data/processed/interim_v1`, `data/processed/heldout_anytext_test`, `data/processed/aiforge_banlist.json`
+and `data/processed/cord/` (about 4 GB) to a shared drive. AIForge-Doc must be downloaded by each person with
+their own Hugging Face account (CC BY-NC-SA, gated); do not share it.
