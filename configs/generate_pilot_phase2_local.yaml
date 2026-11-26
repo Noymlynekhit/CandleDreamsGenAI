@@ -1,0 +1,30 @@
+# Pilot Phase 2, local RTX 5060 Ti (proposal v5 slide 10): 200 TRAIN receipts, gate = >=70% OCR pass.
+# Editor choice from Phase 1 (20 receipts, results/metrics/pilot_phase1_summary.md):
+#   text_rerender (A) 20/20 OCR-pass; plain SDXL inpaint 2/19 -> dropped (cannot write a specified value);
+#   glyph-guided SDXL strength 0.55 11/20, 0.45 15/20, 0.35 19/20 -> 0.45 chosen (passes gate, keeps more
+#   generative regeneration than 0.35). AnyText 15/20 -> kept as a second generative editor.
+registry: data/processed/cord/registry.jsonl
+source_root: data/raw/cord
+out_dir: data/processed/pilot_phase2_local
+seed: 1234
+splits: [train]
+max_docs_per_split: {train: 200}
+include_authentic: true
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr
+  max_cer: null          # gate is computed by src.generation.gate, not used to reject here
+editors:
+  - type: text_rerender                       # condition A
+  - type: glyph_diffusion                     # condition B (render-and-harmonise, proposal fallback)
+    backend: sdxl_inpaint
+    model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    strength: 0.45
+    context: 512
+    steps: 30
+  - type: anytext                             # condition B, text-aware (Phase 1: 15/20 OCR-pass); .venv-anytext worker
+    steps: 20
+    cfg_scale: 9.0
