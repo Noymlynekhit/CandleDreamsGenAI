@@ -37,6 +37,9 @@ PROMPT = ('a photo of a printed paper receipt, the text "{text}" printed in blac
           "same font and size as the surrounding text, plain receipt paper background, sharp, realistic")
 NEGATIVE = "handwriting, colorful, logo, illustration, blurry, distorted letters, watermark"
 
+# one loaded pipeline per (backend, model_id, dtype, 4bit, device); pipelines are stateless across calls
+_PIPE_CACHE: dict[tuple, Any] = {}
+
 
 def _model_res(backend: str) -> int:
     return 512 if backend == "sd_inpaint" else 1024
@@ -69,6 +72,10 @@ class DiffusionInpaintEditor(Editor):
     def _load(self):
         if self._pipe is not None:
             return self._pipe
+        key = (self.backend, self.model_id, self.dtype, self.quantize_4bit, self.device)
+        if key in _PIPE_CACHE:  # editors sharing one model (e.g. sdxl_inpaint + glyph_sdxl_inpaint) share VRAM
+            self._pipe = _PIPE_CACHE[key]
+            return self._pipe
         import torch
 
         dtype = getattr(torch, self.dtype)
@@ -92,7 +99,7 @@ class DiffusionInpaintEditor(Editor):
                                                              variant="fp16" if self.dtype == "float16" else None)
             pipe = pipe.to(self.device)
         pipe.set_progress_bar_config(disable=True)
-        self._pipe = pipe
+        self._pipe = _PIPE_CACHE[key] = pipe
         return pipe
 
     # ------------------------------------------------------------------ editing
