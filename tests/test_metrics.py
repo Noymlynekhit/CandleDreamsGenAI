@@ -286,3 +286,14 @@ def test_sample_groups_keeps_filling_after_an_overflowing_group():
     for seed in range(20):
         out = sample_groups(recs, 5, seed=seed)
         assert len(out) == 5       # a 4-group + the 1-group always fit
+
+
+def test_load_records_exclude_docs_drops_every_variant_of_banned_receipt(tmp_path):
+    root = _write_metadata(tmp_path / "data", [
+        _row("a0", "train", "authentic", "none", group="g0"),
+        _row("t0", "train", "tampered", "text_rerender", group="g0"),
+        _row("a1", "train", "authentic", "none", group="g1"),
+        _row("t1", "train", "tampered", "text_rerender", group="g1"),
+    ])
+    out = load_records(root, "train", exclude_docs={"doc:g0"})
+    assert {r["sample_id"] for r in out} == {"a1", "t1"}

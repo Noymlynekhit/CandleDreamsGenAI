@@ -29,7 +29,7 @@ from PIL import Image
 from sklearn.metrics import roc_auc_score
 
 from src.evaluation.metrics import best_f1_threshold, group_bootstrap, page_metrics, page_score
-from src.training.dataset import load_pair, load_records
+from src.training.dataset import load_banlist, load_pair, load_records
 
 PIXEL_GRID = np.round(np.arange(0.05, 1.0, 0.05), 2)
 
@@ -109,6 +109,8 @@ def main() -> None:
     ap.add_argument("--run-name")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--n-error-examples", type=int, default=8)
+    ap.add_argument("--exclude-docs-file", type=Path,
+                    help="leakage ban list (scripts/aiforge_overlap.py); use on dev so thresholds match training")
     ap.add_argument("--ela-scale", type=float, default=0.5, help="ELA squashing constant; tune on DEV only")
     args = ap.parse_args()
     if args.split.startswith("test") and not args.threshold_from:
@@ -122,7 +124,8 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     predict = build_model(args.model, args.ckpt, device, args.ela_scale)
     run = args.run_name or f"{args.model}_{args.data.name}_{args.split}"
-    recs = load_records(args.data, args.split, args.editors, require_pair_complete=not args.all_pages)
+    recs = load_records(args.data, args.split, args.editors, require_pair_complete=not args.all_pages,
+                        exclude_docs=load_banlist(args.exclude_docs_file))
     grid = np.unique(np.append(PIXEL_GRID, dev_m["pixel_threshold"])) if dev_m else PIXEL_GRID
 
     rows, counts = [], []

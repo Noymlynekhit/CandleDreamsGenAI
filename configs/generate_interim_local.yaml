@@ -1,0 +1,26 @@
+# Interim dataset v1 (week 9), local RTX 5060 Ti. All CORD receipts (train/dev/test_id from the registry):
+# authentic + A (text_rerender) + B (glyph-guided SDXL, strength 0.45), paired on the same field and target text.
+# Editor choice: Phase 2 gate (results/metrics/pilot_phase2_gate.txt): A 94%, glyph-SDXL 73% readable -> PASS;
+# AnyText 34% -> FAIL, so AnyText is NOT used for training; it is a held-out test generator (generate_heldout_anytext.yaml).
+registry: data/processed/cord/registry.jsonl
+source_root: data/raw/cord
+out_dir: data/processed/interim_v1
+seed: 1234
+splits: [train, dev, test_id]
+max_docs_per_split: {}   # all CORD receipts
+include_authentic: true
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr
+  max_cer: null          # gate is computed by src.generation.gate, not used to reject here
+editors:
+  - type: text_rerender                       # condition A
+  - type: glyph_diffusion                     # condition B (render-and-harmonise, proposal fallback)
+    backend: sdxl_inpaint
+    model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    strength: 0.45
+    context: 512
+    steps: 30

@@ -26,7 +26,7 @@ from torch.utils.data import DataLoader
 from src.data.registry import assert_no_leakage
 from src.evaluation.metrics import page_metrics, page_score, pixel_scores
 from src.models.segformer import SegFormerTamper, bce_dice_loss, sliding_window_predict
-from src.training.dataset import CropDataset, load_pair, load_records, sample_groups
+from src.training.dataset import CropDataset, load_banlist, load_pair, load_records, sample_groups
 from src.utils.io import load_config, read_jsonl, seed_everything
 
 
@@ -63,8 +63,9 @@ def main() -> None:
 
     assert_no_leakage(read_jsonl(data_dir / "metadata.jsonl"))
     editors = cfg.get("train_editors")
-    train_recs = load_records(data_dir, "train", editors)
-    dev_recs = load_records(data_dir, "dev", cfg.get("dev_editors", editors))
+    ban = load_banlist(cfg.get("exclude_docs_file"))  # AIForge-Doc T2/T3 source receipts (leakage, slide 14)
+    train_recs = load_records(data_dir, "train", editors, exclude_docs=ban)
+    dev_recs = load_records(data_dir, "dev", cfg.get("dev_editors", editors), exclude_docs=ban)
     if cfg.get("max_dev"):
         dev_recs = sample_groups(dev_recs, cfg["max_dev"], seed=0)  # same subset for every run/seed
     print(f"train {len(train_recs)} pages | dev {len(dev_recs)} pages | editors={editors} | device={device}")

@@ -25,13 +25,27 @@ from torch.utils.data import Dataset
 from src.utils.io import derive_seed, read_jsonl
 
 
+def load_banlist(path: str | Path | None) -> set[str]:
+    """doc_ids that must never be trained or tuned on (scripts/aiforge_overlap.py: CORD receipts behind
+    AIForge-Doc T2/T3 test images, proposal v5 slide 14). ``None`` -> empty set."""
+    if not path:
+        return set()
+    import json
+
+    return set(json.loads(Path(path).read_text())["doc_ids"])
+
+
 def load_records(data_dir: Path, split: str | Sequence[str], editors: Sequence[str] | None = None,
-                 include_authentic: bool = True, require_pair_complete: bool = True) -> list[dict]:
+                 include_authentic: bool = True, require_pair_complete: bool = True,
+                 exclude_docs: set[str] | None = None) -> list[dict]:
     """Records of ``split``. Unknown editor names are an error, not an empty filter:
     a typo (or the AnyText -> glyph fallback without a config change) would otherwise
-    silently train on nothing or select checkpoints without generative edits."""
+    silently train on nothing or select checkpoints without generative edits.
+    ``exclude_docs`` drops every variant of the listed source receipts (leakage ban list)."""
     splits = {split} if isinstance(split, str) else set(split)
     rows = list(read_jsonl(Path(data_dir) / "metadata.jsonl"))
+    if exclude_docs:
+        rows = [r for r in rows if r["doc_id"] not in exclude_docs]
     if editors is not None:
         present = {r["editor"] for r in rows if r["label"] == "tampered" and r["split"] in splits}
         missing = set(editors) - present

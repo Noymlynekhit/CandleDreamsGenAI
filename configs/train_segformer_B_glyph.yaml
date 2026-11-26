@@ -1,0 +1,23 @@
+# Condition B: SegFormer-B2 fine-tuned on GENERATIVE edits only (glyph-guided SDXL, strength 0.45) + matched authentic.
+# Same receipts, boxes, target texts, architecture, init, budget and augmentation as A: only the edit method differs (H2).
+# AnyText is NOT trained on: it is the held-out test generator (data/processed/heldout_anytext_test).
+run_name: segformer_b2_B_glyph
+data_dir: data/processed/interim_v1
+out_dir: results/checkpoints
+seed: 0                  # repeated runs: --seed 0 / 1 / 2
+backbone: nvidia/mit-b2
+pretrained: true
+train_editors: [glyph_sdxl_inpaint]
+dev_editors: [text_rerender, glyph_sdxl_inpaint]   # selection on both edit types = no peeking at one condition
+exclude_docs_file: data/processed/aiforge_banlist.json   # receipts behind AIForge-Doc T2/T3 (leakage, slide 14)
+crop: 512
+p_roi: 0.7
+crops_per_image: 4
+batch_size: 8            # RTX 5060 Ti 16 GB with AMP; lower to 4 if OOM
+num_workers: 2
+epochs: 15
+lr: 6.0e-5
+weight_decay: 0.01
+pos_weight: 10.0
+patience: 4
+max_dev: 300

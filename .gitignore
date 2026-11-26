@@ -19,3 +19,6 @@ results/error_analysis/
 .venv-*/
 third_party/
 .pytest_cache/
+
+# third-party benchmark downloads (licence CC BY-NC-SA, gated): never commit
+data/raw/aiforge_*/

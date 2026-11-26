@@ -1,0 +1,22 @@
+# Held-out unseen-generator test (H3 on own data): AnyText edits of the test_id receipts only.
+# Same seed/roles -> identical edit plans (field, target text, box) as interim_v1; authentic pages come from interim_v1.
+# AnyText failed the training gate (34% readable), so at evaluation only OCR-readable edits (CER <= 0.2) are scored
+# as the primary held-out set; all edits are kept and reported as a secondary number.
+registry: data/processed/cord/registry.jsonl
+source_root: data/raw/cord
+out_dir: data/processed/heldout_anytext_test
+seed: 1234
+splits: [test_id]
+max_docs_per_split: {}
+include_authentic: false
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr          # recorded for every sample; NOT used to reject in Phase 1
+  max_cer: null
+editors:
+  - type: anytext                             # condition B, text-aware (runs in .venv-anytext worker)
+    steps: 20
+    cfg_scale: 9.0

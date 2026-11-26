@@ -1,0 +1,4 @@
+anytext              QC pass 100%  readable 34%  -> FAIL
+glyph_sdxl_inpaint   QC pass 100%  readable 74%  -> PASS
+text_rerender        QC pass 100%  readable 94%  -> PASS
+pair-complete receipts: 200/200

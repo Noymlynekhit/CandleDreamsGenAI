@@ -8,11 +8,12 @@ seed: 0                  # repeated runs: --seed 0 / 1 / 2
 backbone: nvidia/mit-b2
 pretrained: true
 train_editors: [text_rerender]
-dev_editors: [text_rerender, sdxl_inpaint, anytext]   # selection on all edit types = no peeking at one generator
+dev_editors: [text_rerender, glyph_sdxl_inpaint]   # selection on both edit types = no peeking at one condition
+exclude_docs_file: data/processed/aiforge_banlist.json   # receipts behind AIForge-Doc T2/T3 (leakage, slide 14)
 crop: 512
 p_roi: 0.7
 crops_per_image: 4
-batch_size: 8            # T4 16 GB with AMP; lower to 4 if OOM
+batch_size: 8            # RTX 5060 Ti 16 GB with AMP; lower to 4 if OOM
 num_workers: 2
 epochs: 15
 lr: 6.0e-5
