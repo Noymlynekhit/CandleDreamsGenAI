@@ -55,7 +55,7 @@ Paired A vs B difference (H2 statistic) and tables:
 
 | Task | Owner | Notes |
 |---|---|---|
-| SegFormer A and B, seed 0, dev metrics | Noy (to confirm) | ~15 epochs each on the RTX 5060 Ti; time per run not measured yet |
+| SegFormer A and B, seed 0, dev metrics | done (Sean's GPU, 26 Nov) | see section 5; seeds 1 and 2 still to run |
 | TruFor zero-shot baseline | Noy | slide 11; needs its own setup |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
 | ≥ 3 papers table, error analysis, completion plan slides | both | interim guide parts 2, 5, 6 |
@@ -65,3 +65,25 @@ Sharing the data: `data/` is not in git (size, licences). Either train on Sean's
 `data/processed/interim_v1`, `data/processed/heldout_anytext_test`, `data/processed/aiforge_banlist.json`
 and `data/processed/cord/` (about 4 GB) to a shared drive. AIForge-Doc must be downloaded by each person with
 their own Hugging Face account (CC BY-NC-SA, gated); do not share it.
+
+## 5. First results: SegFormer A vs B, seed 0, DEV (51 receipts, 153 pages)
+
+Sources: `results/metrics/segA_s0_dev.json`, `segB_s0_dev.json`, `compare_dev.json`, curves in
+`results/experiment_logs/segformer_b2_{A,B_glyph}_s0.csv`. About 3.5 min per epoch on the RTX 5060 Ti.
+
+| Model | Page AUROC (all) | AUROC on A edits | AUROC on B edits (glyph-SDXL) | Pixel F1 | IoU |
+|---|---|---|---|---|---|
+| ELA (training-free) | 0.502 | - | - | - | 0.01 |
+| SegFormer A (traditional only) | 0.954 [0.927, 0.979] | 1.000 | 0.909 [0.854, 0.959] | 0.744 | 0.648 |
+| SegFormer B (generative only) | **0.988** [0.974, 0.999] | 1.000 | **0.976** [0.947, 0.998] | **0.875** | **0.809** |
+
+Paired bootstrap, AUROC(B) - AUROC(A): **+0.034 [+0.010, +0.060]** overall, **+0.067 [+0.021, +0.119]** on glyph-SDXL
+edits, 0.000 on traditional edits. B learns the traditional edits for free; A misses ~22% of generative edits at 0 FPR.
+
+Caveats to state on the slide:
+- DEV numbers. Checkpoints were selected and thresholds fit on this same split, so they are optimistic for both.
+- Glyph-SDXL is B's *training* generator, so B's dev advantage on it is in-distribution. H2 needs unseen
+  generators: the held-out AnyText set (T1) and AIForge-Doc T2/T3, still sealed.
+- A early-stopped with its best dev score at epoch 0 (dev includes generative edits A never sees); B peaked at epoch 7.
+- Weakest for both: small boxes and the `quantity` field (10 positives each, wide CIs).
+- One seed only; seeds 1 and 2 needed before any claim.
