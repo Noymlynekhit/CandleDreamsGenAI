@@ -108,3 +108,29 @@ Paired bootstrap per seed, AUROC(B) - AUROC(A) (`results/metrics/compare_dev{,_s
 B > A in all three seeds with every 95% CI above zero. The dev caveats above still apply (in-distribution for B,
 selection and thresholds on dev). Small boxes stay hard for both (AUROC A 0.85 ± 0.03, B 0.87 ± 0.02).
 Several runs peaked at epoch 0-3 and early-stopped, so a lower learning rate or more data may help; tune on dev only.
+
+## 6. Held-out generator test (T1-AnyText): unseen generator, test_id (115 receipts, 230 pages)
+
+AnyText was never used for training or model selection. Test set = the 115 authentic test_id pages + the 115 AnyText
+edits of the same receipts (same box, target text and post-processing as A/B). Built as
+`data/processed/t1_anytext_eval/metadata.jsonl` (paths point into `interim_v1` and `heldout_anytext_test`).
+Page and pixel thresholds are frozen from each model's own dev run (`--threshold-from`); nothing is fit on test.
+Run 30 Nov. Files: `results/metrics/seg{A,B}_s{0,1,2}_t1_anytext.json`, `compare_t1_anytext_s{0,1,2}.json`.
+
+Mean ± SD over 3 seeds:
+
+| Model | Page AUROC | TPR @ 5% FPR | Miss rate (dev thr.) | False-alarm rate (dev thr.) | Pixel F1 | IoU | AUROC, small boxes |
+|---|---|---|---|---|---|---|---|
+| SegFormer A (traditional only) | 0.961 ± 0.007 | 0.89 ± 0.05 | 0.13 ± 0.05 | 0.035 ± 0.023 | 0.714 ± 0.023 | 0.602 ± 0.021 | 0.67 ± 0.11 |
+| SegFormer B (generative only) | **0.989 ± 0.005** | **0.93 ± 0.02** | **0.07 ± 0.02** | 0.029 ± 0.013 | **0.813 ± 0.049** | **0.713 ± 0.061** | **0.89 ± 0.06** |
+
+Paired bootstrap AUROC(B) - AUROC(A): seed 0 **+0.026 [+0.005, +0.049]**, seed 1 **+0.038 [+0.013, +0.066]**,
+seed 2 +0.019 [-0.002, +0.039]. B is ahead in all three seeds; the CI excludes zero in two of three.
+
+Notes for the slides:
+- First evidence for H2 on an unseen generator: training on glyph-SDXL edits transfers to AnyText better than
+  training on traditional edits, mostly on small boxes and in localisation (pixel F1 +0.10).
+- Only 39/115 AnyText edits are OCR-readable (CER <= 0.2). Both models score about the same on readable and
+  unreadable edits (B 0.994 vs 0.986, A 0.964 vs 0.960), so the result is not driven by garbled edits.
+- Dev thresholds transfer imperfectly: 0 false alarms on dev, 2-6% on test. Report AUROC as the main number.
+- Small boxes have few positives, hence the wide SD. AIForge-Doc T2/T3 (other generators, other receipts) are still sealed.
