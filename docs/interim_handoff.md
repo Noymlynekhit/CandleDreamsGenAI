@@ -55,7 +55,7 @@ Paired A vs B difference (H2 statistic) and tables:
 
 | Task | Owner | Notes |
 |---|---|---|
-| SegFormer A and B, seed 0, dev metrics | done (Sean's GPU, 26 Nov) | see section 5; seeds 1 and 2 still to run |
+| SegFormer A and B, seed 0, dev metrics | done (Sean's GPU, 26–30 Nov) | seeds 0, 1, 2; see section 5 |
 | TruFor zero-shot baseline | Noy | slide 11; needs its own setup |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
 | ≥ 3 papers table, error analysis, completion plan slides | both | interim guide parts 2, 5, 6 |
@@ -86,4 +86,25 @@ Caveats to state on the slide:
   generators: the held-out AnyText set (T1) and AIForge-Doc T2/T3, still sealed.
 - A early-stopped with its best dev score at epoch 0 (dev includes generative edits A never sees); B peaked at epoch 7.
 - Weakest for both: small boxes and the `quantity` field (10 positives each, wide CIs).
-- One seed only; seeds 1 and 2 needed before any claim.
+- Seeds 1 and 2 are now done; see the three-seed table below.
+
+### Three seeds (0, 1, 2), DEV, mean ± SD
+
+| Model | Page AUROC (all) | AUROC on glyph-SDXL edits | Miss rate on glyph-SDXL at 0 FPR | Pixel F1 | IoU |
+|---|---|---|---|---|---|
+| SegFormer A (traditional only) | 0.953 ± 0.004 | 0.906 ± 0.008 | 0.21 ± 0.03 | 0.765 ± 0.021 | 0.678 ± 0.028 |
+| SegFormer B (generative only) | **0.983 ± 0.005** | **0.967 ± 0.010** | **0.09 ± 0.01** | **0.836 ± 0.045** | **0.750 ± 0.065** |
+
+Both reach AUROC 1.000 on traditional (text_rerender) edits in every seed.
+
+Paired bootstrap per seed, AUROC(B) - AUROC(A) (`results/metrics/compare_dev{,_s1,_s2}.json`):
+
+| Seed | All pages | Glyph-SDXL edits |
+|---|---|---|
+| 0 | +0.034 [+0.010, +0.060] | +0.067 [+0.021, +0.119] |
+| 1 | +0.027 [+0.005, +0.054] | +0.055 [+0.010, +0.108] |
+| 2 | +0.029 [+0.009, +0.053] | +0.059 [+0.019, +0.105] |
+
+B > A in all three seeds with every 95% CI above zero. The dev caveats above still apply (in-distribution for B,
+selection and thresholds on dev). Small boxes stay hard for both (AUROC A 0.85 ± 0.03, B 0.87 ± 0.02).
+Several runs peaked at epoch 0-3 and early-stopped, so a lower learning rate or more data may help; tune on dev only.
