@@ -55,7 +55,7 @@ Paired A vs B difference (H2 statistic) and tables:
 
 | Task | Owner | Notes |
 |---|---|---|
-| SegFormer A and B, seed 0, dev metrics | done (Sean's GPU, 26–30 Nov) | seeds 0, 1, 2; see section 5 |
+| SegFormer A and B, dev metrics | done (Sean's GPU, 26–30 Nov) | seeds 0, 1, 2; see section 5 |
 | TruFor zero-shot baseline | Noy | slide 11; needs its own setup |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
 | ≥ 3 papers table, error analysis, completion plan slides | both | interim guide parts 2, 5, 6 |
