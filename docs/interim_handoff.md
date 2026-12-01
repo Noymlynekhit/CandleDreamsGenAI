@@ -1,7 +1,11 @@
-# Interim handoff: dataset ready, SegFormer A vs B next
+# Interim handoff: dataset, SegFormer A vs B (3 seeds) and held-out AnyText test done
 
-Status on 26 Nov 2026. Data side (Sean) is done for the interim; training and evaluation (Noy) start here.
+Status on 1 Dec 2026. Done: dataset + leakage ban, EDA, ELA baseline, SegFormer A and B (seeds 0-2) on dev,
+and the held-out AnyText test (sections 5-6). Next steps and owners: section 4. Repo rules and setup: `CLAUDE.md`.
 Every number below comes from files in `results/` or `data/processed/`, nothing is typed by hand.
+
+**Headline:** B (trained on generative edits) beats A (traditional edits) on dev (AUROC 0.983 vs 0.953) and on an
+unseen generator, AnyText (0.989 vs 0.961), in all 3 seeds. Biggest gain on small boxes and localisation.
 
 ## 1. What exists
 
@@ -45,6 +49,10 @@ Evaluate on dev (thresholds are fit here and frozen for test):
 .venv\Scripts\python.exe -m src.evaluation.evaluate --model segformer --ckpt results/checkpoints/segformer_b2_A_s0/best.pt --data data/processed/interim_v1 --split dev --exclude-docs-file data/processed/aiforge_banlist.json --run-name segA_s0_dev
 .venv\Scripts\python.exe -m src.evaluation.evaluate --model segformer --ckpt results/checkpoints/segformer_b2_B_glyph_s0/best.pt --data data/processed/interim_v1 --split dev --exclude-docs-file data/processed/aiforge_banlist.json --run-name segB_s0_dev
 ```
+Evaluate on a test set with the dev thresholds frozen (here the held-out AnyText set; seeds 1 and 2 the same way):
+```powershell
+.venv\Scripts\python.exe -m src.evaluation.evaluate --model segformer --ckpt results/checkpoints/segformer_b2_B_glyph_s0/best.pt --data data/processed/t1_anytext_eval --split test_id --threshold-from results/metrics/segB_s0_dev.json --run-name segB_s0_t1_anytext
+```
 Paired A vs B difference (H2 statistic) and tables:
 ```powershell
 .venv\Scripts\python.exe -m src.evaluation.compare --a results/predictions/segA_s0_dev.csv --b results/predictions/segB_s0_dev.csv --out results/metrics/compare_dev.json
@@ -53,18 +61,25 @@ Paired A vs B difference (H2 statistic) and tables:
 
 ## 4. Open items
 
-| Task | Owner | Notes |
+| Task | Owner | Status / what "done" means |
 |---|---|---|
-| SegFormer A and B, dev metrics | done (Sean's GPU, 26–30 Nov) | seeds 0, 1, 2; see section 5 |
-| TruFor zero-shot baseline | Noy | slide 11; needs its own setup |
+| SegFormer A and B, 3 seeds, dev | Sean | done (section 5) |
+| Held-out AnyText test (T1) | Sean | done (section 6) |
+| **GitHub push** (no remote configured yet; target `Noymlynekhit/CandleDreamsGenAI`) | Sean | blocker: Noy has no code until this is pushed |
+| **Share data + checkpoints** (list below) | Sean | blocker for anything Noy runs locally |
+| TruFor zero-shot baseline | Noy (to confirm) | not started; no code in `src/models/` yet. Done = `src/models/trufor.py` with a `predict(img) -> prob map` like ELA, `--model trufor` in `evaluate.py`, dev + T1-AnyText JSONs |
+| Error-analysis slide | both | overlays already saved in `results/error_analysis/<run>/` (worst FN/FP per run); pick 3-4 and explain |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
-| ≥ 3 papers table, error analysis, completion plan slides | both | interim guide parts 2, 5, 6 |
-| GitHub push + repo rename | Sean | not pushed yet; data folders are git-ignored |
+| ≥ 3 papers table, completion plan slides | both | interim guide parts 2 and 6; `slides/` has only a README so far |
+| AIForge-Doc T2/T3 evaluation | later, both agree first | sealed. Needs a converter (AIForge metadata + masks -> our `metadata.jsonl` schema, like `t1_anytext_eval`) before `evaluate.py` can read it; not written yet |
+| Restore the train budget for the final | later | add WildReceipt/SROIE receipts not in any AIForge test set (ban cut train to 372 receipts) |
+| Optional: lower LR / longer warm-up | later | several runs peaked at epoch 0-3; tune on dev only, same change for A and B |
 
-Sharing the data: `data/` is not in git (size, licences). Either train on Sean's PC, or zip
-`data/processed/interim_v1`, `data/processed/heldout_anytext_test`, `data/processed/aiforge_banlist.json`
-and `data/processed/cord/` (about 4 GB) to a shared drive. AIForge-Doc must be downloaded by each person with
-their own Hugging Face account (CC BY-NC-SA, gated); do not share it.
+Sharing the data: `data/` and checkpoints are not in git (size, licences). Zip these, keeping the paths, to a
+shared drive (about 4.6 GB): `data/processed/interim_v1`, `data/processed/heldout_anytext_test`,
+`data/processed/t1_anytext_eval`, `data/processed/aiforge_banlist.json`, `data/processed/cord/`, and
+`results/checkpoints/segformer_b2_*` (6 x 105 MB). AIForge-Doc must be downloaded by each person with their own
+Hugging Face account (CC BY-NC-SA, gated); do not share it.
 
 ## 5. First results: SegFormer A vs B, seed 0, DEV (51 receipts, 153 pages)
 
