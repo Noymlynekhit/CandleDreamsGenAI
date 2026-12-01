@@ -65,7 +65,7 @@ Paired A vs B difference (H2 statistic) and tables:
 |---|---|---|
 | SegFormer A and B, 3 seeds, dev | Sean | done (section 5) |
 | Held-out AnyText test (T1) | Sean | done (section 6) |
-| **GitHub push** (no remote configured yet; target `Noymlynekhit/CandleDreamsGenAI`) | Sean | blocker: Noy has no code until this is pushed |
+| GitHub push | Sean | done 1 Dec: `Noymlynekhit/CandleDreamsGenAI`, branch `main` (code, configs, results; no data or checkpoints) |
 | **Share data + checkpoints** (list below) | Sean | blocker for anything Noy runs locally |
 | TruFor zero-shot baseline | Noy (to confirm) | not started; no code in `src/models/` yet. Done = `src/models/trufor.py` with a `predict(img) -> prob map` like ELA, `--model trufor` in `evaluate.py`, dev + T1-AnyText JSONs |
 | Error-analysis slide | both | overlays already saved in `results/error_analysis/<run>/` (worst FN/FP per run); pick 3-4 and explain |
