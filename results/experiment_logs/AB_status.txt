@@ -1,0 +1,5 @@
+train_A_s0 exit 0
+train_B_s0 exit 0
+eval_A_s0 exit 0
+eval_B_s0 exit 0
+compare_dev exit 0
