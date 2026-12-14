@@ -1,3 +1,24 @@
+# Midterm deck, revision 3 (8 Dec 2026): final targeted corrections
+
+23 slides: 18 timed (17 content + takeaway), references, 4 backup slides. Only these changes; no new experiments.
+
+| # | Change | Evidence |
+|---|---|---|
+| 1 | Slide 4 leakage row: 527 flagged, **462 removed** from train/dev (401 + 61), 65 kept in T1 | `aiforge_banlist.json` banned_by_split |
+| 2 | Source-level overlap acknowledged (slides 3, 17, backup A1, notes): 65 T1 receipts are AIForge-Doc sources; **66 T2/T3 images** (v1 45, v2 21) share source receipts with T1. Labels and scores stay sealed. Plan: write the T2/T3 protocol before opening, and report all images plus the non-overlap subset | computed from the ban list's match metadata only (no labels, masks or scores) |
+| 3 | Slide 13 relabelled. The **pre-specified primary** is the 39 OCR-readable edits (`configs/generate_heldout_anytext.yaml`, committed 26 Nov in c95f1c6, before the 30 Nov T1 run): A 0.964, B 0.994, Δ +0.030 [+0.003, +0.073], with per-seed CIs excluding zero in 1 of 3. **Supplementary**: all 115 edits (0.989 vs 0.961, Δ +0.028 [+0.009, +0.048], 2 of 3) and the 76 unreadable edits (+0.026 [+0.006, +0.048]). The primary was computed after the fact from saved predictions, with no model change. Slides 2, 18 and the notes updated to match | git history, `midterm_audit.json` |
+| 4 | B OCR failure split: 34.5% of all 999 B edits; **34.1% (127/372)** of eligible training edits; small eligible training edits 11/29 readable (slides 7, 9, 10, A4) | `interim_v1/metadata.jsonl` + ban list |
+| 5 | Absolute shortcut claims softened (slide 4 "Processing" row, slide 11 notes): matched processing removes processing differences we control; tested nuisance features show no shortcut; other artifacts still possible | EDA shortcut check |
+| 6 | TruFor checked against its original (arXiv 2212.10957, Table 2): mean image AUC 0.857 over 7 sets; **NIST16 0.760**, not the 0.96 quoted in AIForge-Doc. Slide 5 now uses the original value and says so. DocTamper's original was still not accessible (HTTP 403), so its values stay attributed to AIForge-Doc Table 2 (marked *) | arXiv HTML v3 |
+| 7 | Lower density: slides 4, 5, 11, 12, 16, 17 have shorter cells and larger fonts (8.5-9.5 pt where they were 7.5-8); details moved to notes and backup A3 | renders |
+| 8 | New takeaway slide 18 (Built / Found / Next) before References | |
+| 9 | Appendix slides renamed **Backup A1-A4**, tagged "Backup · for questions", outside the timed talk | |
+| 10 | Timing and visual QA: every slide rendered and inspected; fixed a wrapped header (slide 17) and a two-line chart title (slide 13); 0 em dashes. Speaker notes for slides 1-18 are about 3,050 words, **about 22 minutes** at 140 words per minute (20-23 minutes at 130-150). The course guide states no time limit | |
+
+Revision 2 notes follow; where they conflict, revision 3 wins.
+
+---
+
 # Midterm deck, revision 2 (8 Dec 2026): changelog, limitations, open experiments, checklist
 
 Deck: `slides/midterm.pptx` (22 slides: 17 talk slides, references, 4 appendix slides) and `slides/midterm.pdf`.
@@ -65,12 +86,13 @@ reads existing metadata and prediction files: it trains nothing, evaluates no mo
 - **Untuned design choices.** The page score (top-500 mean), the ELA settings and the pixel-threshold grid were fixed, not chosen on dev.
 - **Subgroups are tiny and confounded.** T1 has 5 small boxes (all quantities) and 7 quantities.
 - **Localisation is measured against the whole field box,** not the changed pixels.
-- **Planned primary T1 subset not followed.** The AnyText config said readable-only edits would be the primary T1 set; the headline uses all 115 edits. Both are now reported.
+- **Primary T1 endpoint.** The pre-specified primary (39 readable edits) was first computed at the midterm, from saved predictions; per-seed CIs exclude zero in 1 of 3. All 115 edits are supplementary.
+- **Source-level overlap.** 65 T1 receipts are AIForge-Doc sources (66 T2/T3 images). Report T2/T3 on all images and on the non-overlap subset, defined before opening.
 - **Pilot sweep counts.** The config comment (11/15/19 of 20) disagrees with the metadata (10/14/19). Possibly OCR non-determinism or a re-run; not resolved.
 - **Leakage checks.** Automated pHash only. No manual verification of AIForge matches; near-duplicate grouping uses a single Hamming threshold.
-- **Literature.** The DocTamper and TruFor PDFs could not be re-opened (HTTP 403), so their numbers are quoted via AIForge-Doc. OSTF has not been reviewed.
+- **Literature.** TruFor is now checked against its original (arXiv). DocTamper's original is still not accessible, so its numbers are quoted via AIForge-Doc. OSTF has not been reviewed.
 - **Missing baseline.** TruFor (H1) has not been run.
-- **Talk length.** The course guide states no time limit. The notes for slides 1-17 run about 20 minutes at 140 words per minute.
+- **Talk length.** The course guide states no time limit. The notes for the 18 timed slides run about 22 minutes at 140 words per minute.
 
 ## 4. Experiments still needed, in priority order
 
