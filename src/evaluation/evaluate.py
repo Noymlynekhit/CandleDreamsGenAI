@@ -39,6 +39,10 @@ def build_model(name: str, ckpt: str | None, device: str, ela_scale: float = 0.5
         from src.models.ela import ELABaseline
 
         return ELABaseline(scale=ela_scale).predict
+    if name == "trufor":  # zero-shot; the instance is callable and exposes .last_det (TruFor's own score)
+        from src.models.trufor import TruForBaseline
+
+        return TruForBaseline(weights=ckpt, device=device)
     if name == "segformer":
         import torch
 
@@ -99,7 +103,7 @@ def breakdown(df: pd.DataFrame, by: str, thr: float, n_boot: int) -> dict[str, d
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, choices=["ela", "segformer"])
+    ap.add_argument("--model", required=True, choices=["ela", "segformer", "trufor"])
     ap.add_argument("--ckpt")
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--split", required=True)
@@ -138,6 +142,8 @@ def main() -> None:
                      "editor": r["editor"], "role": r.get("qc", {}).get("role", "none"),
                      "size_bin": r.get("qc", {}).get("size_bin", "none"), "score": page_score(prob),
                      "n_pixels": prob.size})
+        if getattr(predict, "last_det", None) is not None:  # model's own image-level score (TruFor)
+            rows[-1]["native_score"] = predict.last_det
     df = pd.DataFrame(rows)
     C = np.stack(counts)                                     # pages x thresholds x (tp, fp, fn)
     f1_grid = 2 * C[..., 0] / np.maximum(2 * C[..., 0] + C[..., 1] + C[..., 2], 1)
@@ -155,6 +161,13 @@ def main() -> None:
     overall = page_metrics(df.label, df.score, thr)
     overall.update(pixel_f1=float(df.pixel_f1.mean()), iou=float(df.iou.mean()), hit_rate=float(df.hit.mean()),
                    fp_pixel_rate=float(df.fp_pixel_rate.mean()), auroc_ci=with_ci(df, args.n_boot))
+    if "native_score" in df:  # secondary: the model's own detector score instead of our top-k pooling
+        nat = df.assign(score=df.native_score)
+        overall.update(native_auroc=float(roc_auc_score(nat.label, nat.score)),
+                       native_auroc_ci=with_ci(nat, args.n_boot),
+                       native_auroc_by_editor={e: float(roc_auc_score(s.label, s.score)) for e, s in
+                                               ((e, pd.concat([g, nat[nat.label == 0]]))
+                                                for e, g in nat[nat.label == 1].groupby("editor"))})
     metrics = {"run": run, "model": args.model, "ckpt": args.ckpt,
                "ela_scale": args.ela_scale if args.model == "ela" else None, "data": str(args.data), "split": args.split,
                "pages": "all" if args.all_pages else "pair_complete",

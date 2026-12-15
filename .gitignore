@@ -22,3 +22,6 @@ third_party/
 
 # third-party benchmark downloads (licence CC BY-NC-SA, gated): never commit
 data/raw/aiforge_*/
+
+# manual audit sheets embed receipt crops (CORD); share directly, do not commit
+data/audit/

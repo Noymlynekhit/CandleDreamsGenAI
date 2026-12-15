@@ -23,7 +23,7 @@ from src.evaluation.metrics import page_score
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, choices=["ela", "segformer"])
+    ap.add_argument("--model", required=True, choices=["ela", "segformer", "trufor"])
     ap.add_argument("--ckpt")
     ap.add_argument("--threshold-from", type=Path, required=True, help="dev metrics JSON of the same model")
     ap.add_argument("--image", type=Path, required=True, nargs="+")

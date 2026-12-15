@@ -79,7 +79,7 @@ the scripts that rebuild everything.
 | Fallback (B2′) | Glyph-guided SDXL (re-typeset, then regenerate at strength 0.55) | Used if AnyText cannot be installed |
 | Held-out generator | FLUX.1-Fill-dev, 4-bit | Unseen-generator test. Non-commercial licence, academic use. |
 | Baseline B0 | Error Level Analysis | Training-free classical forensics |
-| Baseline B1 | TruFor (pretrained, zero-shot) | Published SOTA reference (planned, week 2) |
+| Baseline B1 | TruFor (pretrained, zero-shot) | Published SOTA reference: done, chance-level on our receipts (see `docs/interim_handoff.md` section 7) |
 | Main model | SegFormer-B2 (MiT-B2 ImageNet init) | Hierarchical encoder keeps small-region detail; ~27M params; fits a 16 GB GPU |
 
 Inference uses overlapping 512 px sliding windows (receipts are tall and the edit is small). The page score is the

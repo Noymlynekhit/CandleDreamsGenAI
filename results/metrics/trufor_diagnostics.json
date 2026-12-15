@@ -1,0 +1,141 @@
+{
+  "paired": {
+    "trufor_dev": {
+      "score": {
+        "pairs": 102,
+        "p_edit_above_own_authentic": 0.2549019607843137,
+        "median_diff": -3.8057565689086914e-05
+      },
+      "native_score": {
+        "pairs": 102,
+        "p_edit_above_own_authentic": 0.24509803921568626,
+        "median_diff": -0.00027424097061157227
+      }
+    },
+    "trufor_t1_anytext": {
+      "score": {
+        "pairs": 115,
+        "p_edit_above_own_authentic": 0.26956521739130435,
+        "median_diff": -6.29425048828125e-05
+      },
+      "native_score": {
+        "pairs": 115,
+        "p_edit_above_own_authentic": 0.22608695652173913,
+        "median_diff": -0.0004576444625854492
+      }
+    },
+    "segA_s0_dev": {
+      "score": {
+        "pairs": 102,
+        "p_edit_above_own_authentic": 0.9852941176470588,
+        "median_diff": 0.7271357625722885
+      }
+    },
+    "segB_s0_dev": {
+      "score": {
+        "pairs": 102,
+        "p_edit_above_own_authentic": 0.9901960784313726,
+        "median_diff": 0.9613401666283607
+      }
+    },
+    "segA_s0_t1_anytext": {
+      "score": {
+        "pairs": 115,
+        "p_edit_above_own_authentic": 0.9695652173913043,
+        "median_diff": 0.6999854445457458
+      }
+    },
+    "segB_s0_t1_anytext": {
+      "score": {
+        "pairs": 115,
+        "p_edit_above_own_authentic": 0.9826086956521739,
+        "median_diff": 0.952228806912899
+      }
+    }
+  },
+  "splice_sanity": {
+    "n": 8,
+    "mean": {
+      "auth_page_score": 0.9952799677848816,
+      "auth_det": 0.8217016607522964,
+      "splice_page_score": 0.9996888339519501,
+      "splice_det": 0.9845951870083809,
+      "splice_mean_in_patch": 0.9682447910308838,
+      "splice_mean_page": 0.11215458251535892
+    },
+    "pages": [
+      {
+        "sample_id": "cord_train_0234__authentic",
+        "auth_page_score": 0.9960343241691589,
+        "auth_det": 0.989372193813324,
+        "splice_page_score": 0.9996809959411621,
+        "splice_det": 0.995215654373169,
+        "splice_mean_in_patch": 0.9757940769195557,
+        "splice_mean_page": 0.1434308886528015
+      },
+      {
+        "sample_id": "cord_train_0325__authentic",
+        "auth_page_score": 0.9961722493171692,
+        "auth_det": 0.3028971552848816,
+        "splice_page_score": 0.9996142387390137,
+        "splice_det": 0.933040201663971,
+        "splice_mean_in_patch": 0.9833782315254211,
+        "splice_mean_page": 0.1279880553483963
+      },
+      {
+        "sample_id": "cord_train_0420__authentic",
+        "auth_page_score": 0.9992842078208923,
+        "auth_det": 0.9757546782493591,
+        "splice_page_score": 0.9992635250091553,
+        "splice_det": 0.9679072499275208,
+        "splice_mean_in_patch": 0.8584149479866028,
+        "splice_mean_page": 0.13823282718658447
+      },
+      {
+        "sample_id": "cord_train_0489__authentic",
+        "auth_page_score": 0.9995633959770203,
+        "auth_det": 0.9999039173126221,
+        "splice_page_score": 0.9998780488967896,
+        "splice_det": 0.9999403953552246,
+        "splice_mean_in_patch": 0.9881420135498047,
+        "splice_mean_page": 0.14195780456066132
+      },
+      {
+        "sample_id": "cord_validation_0000__authentic",
+        "auth_page_score": 0.9913641214370728,
+        "auth_det": 0.9149607419967651,
+        "splice_page_score": 0.9999729990959167,
+        "splice_det": 0.9998149275779724,
+        "splice_mean_in_patch": 0.9841501712799072,
+        "splice_mean_page": 0.06361193209886551
+      },
+      {
+        "sample_id": "cord_validation_0003__authentic",
+        "auth_page_score": 0.9919566512107849,
+        "auth_det": 0.7765718102455139,
+        "splice_page_score": 0.9993398189544678,
+        "splice_det": 0.9821202158927917,
+        "splice_mean_in_patch": 0.9795112609863281,
+        "splice_mean_page": 0.10237739235162735
+      },
+      {
+        "sample_id": "cord_validation_0005__authentic",
+        "auth_page_score": 0.9967547059059143,
+        "auth_det": 0.984222948551178,
+        "splice_page_score": 0.9998509883880615,
+        "splice_det": 0.9996782541275024,
+        "splice_mean_in_patch": 0.9854602217674255,
+        "splice_mean_page": 0.10742713510990143
+      },
+      {
+        "sample_id": "cord_validation_0008__authentic",
+        "auth_page_score": 0.99111008644104,
+        "auth_det": 0.6299298405647278,
+        "splice_page_score": 0.9999100565910339,
+        "splice_det": 0.9990445971488953,
+        "splice_mean_in_patch": 0.9911074042320251,
+        "splice_mean_page": 0.07221062481403351
+      }
+    ]
+  }
+}

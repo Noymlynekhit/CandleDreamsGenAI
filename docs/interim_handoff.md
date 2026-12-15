@@ -1,7 +1,7 @@
 # Interim handoff: dataset, SegFormer A vs B (3 seeds) and held-out AnyText test done
 
 Status on 1 Dec 2026. Done: dataset + leakage ban, EDA, ELA baseline, SegFormer A and B (seeds 0-2) on dev,
-and the held-out AnyText test (sections 5-6). Next steps and owners: section 4. Repo rules and setup: `CLAUDE.md`.
+the held-out AnyText test (sections 5-6) and the TruFor zero-shot baseline (section 7). Next steps and owners: section 4. Repo rules and setup: `CLAUDE.md`.
 Every number below comes from files in `results/` or `data/processed/`, nothing is typed by hand.
 
 **Headline:** B (trained on generative edits) beats A (traditional edits) on dev (AUROC 0.983 vs 0.953) and on an
@@ -67,7 +67,8 @@ Paired A vs B difference (H2 statistic) and tables:
 | Held-out AnyText test (T1) | Sean | done (section 6) |
 | GitHub push | Sean | done 1 Dec: `Noymlynekhit/CandleDreamsGenAI`, branch `main` (code, configs, results; no data or checkpoints) |
 | **Share data + checkpoints** (list below) | Sean | blocker for anything Noy runs locally |
-| TruFor zero-shot baseline | Noy (to confirm) | not started; no code in `src/models/` yet. Done = `src/models/trufor.py` with a `predict(img) -> prob map` like ELA, `--model trufor` in `evaluate.py`, dev + T1-AnyText JSONs |
+| TruFor zero-shot baseline | Sean | done 15 Dec (section 7): chance on dev (0.486) and T1-AnyText (0.482) |
+| **Manual edit audit** (2 raters) | Sean + Noy | sheet built 15 Dec: 200 blinded train edits, stratified by A/B x OCR-readable x role x size (`results/audit/audit_v1_key.csv`; raters must not open it). Each rater opens `data/audit/audit_v1_sheet.html` (25 MB, git-ignored, share directly), rates all 200, exports the CSV into `results/audit/`. Then `python -m src.evaluation.audit score --ratings results/audit/audit_v1_ratings_*.csv` -> kappa + label rates. Decides the quality filter for the matched rebuild |
 | Error-analysis slide | both | overlays already saved in `results/error_analysis/<run>/` (worst FN/FP per run); pick 3-4 and explain |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
 | ≥ 3 papers table, completion plan slides | both | interim guide parts 2 and 6; `slides/` has only a README so far |
@@ -149,3 +150,33 @@ Notes for the slides:
   unreadable edits (B 0.994 vs 0.986, A 0.964 vs 0.960), so the result is not driven by garbled edits.
 - Dev thresholds transfer imperfectly: 0 false alarms on dev, 2-6% on test. Report AUROC as the main number.
 - Small boxes have few positives, hence the wide SD. AIForge-Doc T2/T3 (other generators, other receipts) are still sealed.
+
+## 7. TruFor zero-shot baseline (B1, H1): dev and T1-AnyText
+
+TruFor (Guillaro et al., CVPR 2023) with the authors' code and released weights, unchanged (`src/models/trufor.py`;
+setup in its docstring, code + weights in git-ignored `third_party/TruFor/`). Inference as the official `test.py`
+(full page, batch 1). Page score = our usual top-500 mean of the map (same rule as ELA/SegFormer);
+TruFor's own integrity score is kept as `native_score` (secondary). Page and pixel thresholds fit on dev, frozen for T1.
+Run 15 Dec on Sean's PC (RTX 5060 Ti, about 0.6 s/page). Files: `results/metrics/trufor_{dev,t1_anytext}.json`,
+`results/metrics/trufor_diagnostics.json` (`scripts/trufor_diagnostics.py`).
+
+| Set | Page AUROC [95% CI] | AUROC, TruFor's own score | TPR @ 5% FPR | Pixel F1 | IoU | False-alarm rate (dev thr.) |
+|---|---|---|---|---|---|---|
+| Dev (153 pages) | 0.486 [0.469, 0.492] | 0.481 | 0.05 | 0.068 | 0.037 | 0.96 |
+| T1-AnyText (230 pages) | 0.482 [0.468, 0.490] | 0.487 | 0.04 | 0.073 | 0.040 | 0.99 |
+
+For reference (seed 0): SegFormer B 0.988 dev / 0.991 T1, A 0.954 / 0.965, ELA 0.502 dev.
+
+What the diagnostics show:
+- **Setup works**: a JPEG-recompressed patch from another receipt pasted into 8 authentic dev pages is found
+  (mean map 0.97 inside the patch vs 0.11 on the page; integrity score 0.82 -> 0.99).
+- **Authentic receipts already look "forged" to TruFor**: page score 0.995 and integrity score 0.82 on average
+  for authentic pages, so its scores are saturated by the receipt itself (photo, print, text texture).
+- **It does not respond to our edits**: the edited page scores above its *own* authentic page in only 25% of
+  pairs on dev (23-27% on T1; SegFormer A/B 97-99%). The edits make the page slightly *less* suspicious,
+  which is why the AUROC CIs sit just below 0.5.
+- The pixel threshold fit on dev is the lowest grid value (0.05), i.e. no useful localisation threshold exists.
+
+H1 reading: a strong general-purpose forensic detector, zero-shot, is at chance on generative text edits in
+receipts, on seen-type (dev) and unseen (AnyText) generators. Consistent with AIForge-Doc's TruFor AUC 0.751 being
+far below TruFor's natural-image numbers, and lower still on our tighter, same-receipt pairing.

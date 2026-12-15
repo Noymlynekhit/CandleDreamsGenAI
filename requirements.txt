@@ -20,3 +20,7 @@ bitsandbytes>=0.43      # 4-bit FLUX.1-Fill (held-out generator only)
 easyocr>=1.7            # QC: is the target text readable?
 # AnyText runs through ModelScope; install in its own step (see README) because it pins old versions:
 # modelscope==1.10.0
+
+# TruFor zero-shot baseline (code + weights in third_party/TruFor, see src/models/trufor.py)
+timm>=1.0
+yacs>=0.1.8
