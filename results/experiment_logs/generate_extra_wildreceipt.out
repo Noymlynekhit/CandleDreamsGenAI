@@ -1,0 +1,17 @@
+[train] 731 docs, 704 with an editable field
+W1215 17:37:15.850000 24396 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+W1215 17:37:18.783000 24396 .venv\Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s][A
+Loading weights:  36%|███▌      | 71/196 [00:00<00:00, 701.25it/s][ALoading weights: 100%|██████████| 196/196 [00:00<00:00, 1685.60it/s]
+Loading pipeline components...:  14%|█▍        | 1/7 [00:00<00:01,  3.60it/s]
+Loading weights:   0%|          | 0/517 [00:00<?, ?it/s][A
+Loading weights:   5%|▌         | 27/517 [00:00<00:01, 249.72it/s][A
+Loading weights:  10%|█         | 52/517 [00:00<00:02, 176.90it/s][A
+Loading weights:  15%|█▌        | 79/517 [00:00<00:02, 208.39it/s][A
+Loading weights:  20%|█▉        | 102/517 [00:00<00:02, 182.83it/s][A
+Loading weights:  24%|██▎       | 122/517 [00:00<00:02, 156.29it/s][A
+Loading weights:  28%|██▊       | 146/517 [00:00<00:02, 171.84it/s][A
+Loading weights:  32%|███▏      | 165/517 [00:00<00:02, 171.77it/s][ALoading weights: 100%|██████████| 517/517 [00:00<00:00, 543.96it/s]
+Loading pipeline components...:  43%|████▎     | 3/7 [00:01<00:02,  1.96it/s]The config attributes {'decay': 0.9999, 'inv_gamma': 1.0, 'min_decay': 0.0, 'optimization_step': 37000, 'power': 0.6666666666666666, 'update_after_step': 0, 'use_ema_warmup': False} were passed to UNet2DConditionModel, but are not expected and will be ignored. Please verify your config.json configuration file.
+Loading pipeline components...:  71%|███████▏  | 5/7 [00:01<00:00,  2.97it/s]Loading pipeline components...: 100%|██████████| 7/7 [00:01<00:00,  3.73it/s]
