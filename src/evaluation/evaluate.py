@@ -28,7 +28,7 @@ import pandas as pd
 from PIL import Image
 from sklearn.metrics import roc_auc_score
 
-from src.evaluation.metrics import best_f1_threshold, group_bootstrap, page_metrics, page_score
+from src.evaluation.metrics import best_f1_threshold, fpr_threshold, group_bootstrap, page_metrics, page_score
 from src.training.dataset import load_banlist, load_pair, load_records
 
 PIXEL_GRID = np.round(np.arange(0.05, 1.0, 0.05), 2)
@@ -116,6 +116,9 @@ def main() -> None:
     ap.add_argument("--exclude-docs-file", type=Path,
                     help="leakage ban list (scripts/aiforge_overlap.py); use on dev so thresholds match training")
     ap.add_argument("--ela-scale", type=float, default=0.5, help="ELA squashing constant; tune on DEV only")
+    ap.add_argument("--threshold-rule", choices=["dev_fpr", "best_f1"], default="dev_fpr",
+                    help="how the page threshold is fit on dev (docs/threshold_rule.md); best_f1 = runs before 15 Dec")
+    ap.add_argument("--target-fpr", type=float, default=0.05, help="dev false-alarm budget for --threshold-rule dev_fpr")
     args = ap.parse_args()
     if args.split.startswith("test") and not args.threshold_from:
         ap.error("test splits need --threshold-from <dev metrics json> (thresholds are never fit on test)")
@@ -157,7 +160,12 @@ def main() -> None:
     df["hit"] = np.where(tam_mask, (tp > 0).astype(float), np.nan)
     df["fp_pixel_rate"] = np.where(~tam_mask, fp / df.n_pixels, np.nan)
 
-    thr = float(dev_m["threshold"]) if dev_m else best_f1_threshold(df.label.to_numpy(), df.score.to_numpy())
+    if dev_m:
+        thr, rule = float(dev_m["threshold"]), dev_m.get("threshold_rule", "best_f1")
+    elif args.threshold_rule == "dev_fpr":
+        thr, rule = fpr_threshold(df.label.to_numpy(), df.score.to_numpy(), args.target_fpr), f"dev_fpr@{args.target_fpr}"
+    else:
+        thr, rule = best_f1_threshold(df.label.to_numpy(), df.score.to_numpy()), "best_f1"
     overall = page_metrics(df.label, df.score, thr)
     overall.update(pixel_f1=float(df.pixel_f1.mean()), iou=float(df.iou.mean()), hit_rate=float(df.hit.mean()),
                    fp_pixel_rate=float(df.fp_pixel_rate.mean()), auroc_ci=with_ci(df, args.n_boot))
@@ -171,7 +179,7 @@ def main() -> None:
     metrics = {"run": run, "model": args.model, "ckpt": args.ckpt,
                "ela_scale": args.ela_scale if args.model == "ela" else None, "data": str(args.data), "split": args.split,
                "pages": "all" if args.all_pages else "pair_complete",
-               "threshold": thr, "pixel_threshold": pix_thr,
+               "threshold": thr, "threshold_rule": rule, "pixel_threshold": pix_thr,
                "threshold_source": str(args.threshold_from) if args.threshold_from else "fit_on_this_split(dev)",
                "overall": overall, "by_editor": breakdown(df, "editor", thr, args.n_boot),
                "by_role": breakdown(df, "role", thr, args.n_boot), "by_size": breakdown(df, "size_bin", thr, args.n_boot)}

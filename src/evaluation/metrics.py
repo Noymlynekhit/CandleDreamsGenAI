@@ -52,6 +52,21 @@ def best_f1_threshold(y: np.ndarray, s: np.ndarray) -> float:
     return float(thr[int(np.argmax(f1))])
 
 
+def fpr_threshold(y: np.ndarray, s: np.ndarray, target_fpr: float = 0.05) -> float:
+    """Dev-only threshold with dev FPR <= ``target_fpr`` (docs/threshold_rule.md).
+
+    Uses authentic pages only: with n of them, k = floor(target_fpr * n); the threshold is the
+    smallest float strictly above the (k+1)-th highest authentic score, so ``score >= thr`` flags
+    at most k authentic pages (ties at that score are not flagged)."""
+    neg = np.sort(np.asarray(s, float)[np.asarray(y) == 0])[::-1]
+    if len(neg) == 0:
+        raise ValueError("fpr_threshold needs authentic pages")
+    k = int(np.floor(target_fpr * len(neg) + 1e-9))
+    if k >= len(neg):
+        return float(-np.inf)
+    return float(np.nextafter(neg[k], np.inf))
+
+
 def page_metrics(y: Sequence[int], s: Sequence[float], threshold: float | None = None) -> dict[str, float]:
     y, s = np.asarray(y), np.asarray(s, dtype=float)
     out = {"n": int(len(y)), "n_pos": int(y.sum())}

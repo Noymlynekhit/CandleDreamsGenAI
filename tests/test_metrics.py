@@ -297,3 +297,26 @@ def test_load_records_exclude_docs_drops_every_variant_of_banned_receipt(tmp_pat
     ])
     out = load_records(root, "train", exclude_docs={"doc:g0"})
     assert {r["sample_id"] for r in out} == {"a1", "t1"}
+
+
+# ============================================================================ fpr_threshold (docs/threshold_rule.md)
+def test_fpr_threshold_flags_at_most_k_authentic_pages():
+    y = np.array([0] * 51 + [1] * 10)
+    s = np.concatenate([np.linspace(0.0, 0.9, 51), np.ones(10)])
+    thr = M.fpr_threshold(y, s, 0.05)                       # k = floor(0.05 * 51) = 2
+    assert int((s[y == 0] >= thr).sum()) == 2
+    assert thr > np.sort(s[y == 0])[::-1][2]                 # strictly above the 3rd-highest authentic score
+
+
+def test_fpr_threshold_ignores_edited_pages_and_ties():
+    y = np.array([0, 0, 0, 0, 1, 1])
+    s = np.array([0.5, 0.5, 0.5, 0.1, 1.0, 0.2])
+    thr = M.fpr_threshold(y, s, 0.25)                       # k = 1, but the top authentic scores tie
+    assert int((s[y == 0] >= thr).sum()) == 0                # ties are never split: flags none rather than 3
+    assert M.fpr_threshold(y, s, 0.25) == M.fpr_threshold(y, np.where(y == 1, 0.0, s), 0.25)
+
+
+def test_fpr_threshold_zero_target_is_above_every_authentic_score():
+    y = np.array([0, 0, 1])
+    s = np.array([0.3, 0.7, 0.7])
+    assert M.fpr_threshold(y, s, 0.0) > 0.7

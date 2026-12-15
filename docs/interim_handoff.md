@@ -180,3 +180,20 @@ What the diagnostics show:
 H1 reading: a strong general-purpose forensic detector, zero-shot, is at chance on generative text edits in
 receipts, on seen-type (dev) and unseen (AnyText) generators. Consistent with AIForge-Doc's TruFor AUC 0.751 being
 far below TruFor's natural-image numbers, and lower still on our tighter, same-receipt pairing.
+
+## 8. Dev-only threshold rule (pre-registered) applied to the saved predictions
+
+Rule in `docs/threshold_rule.md`, committed (dc468c5) before this re-scoring: page threshold fit on the dev
+authentic pages only, dev FPR <= 5% (k = 2 of 51). Now the default in `evaluate.py`. Files:
+`results/metrics/threshold_rule_rescore.json`, `results/tables/threshold_rule_rescore.md`
+(`scripts/rescore_threshold_rule.py`, no model re-run).
+
+| T1-AnyText, mean of 3 seeds | FPR old (best-F1) | FPR new (dev FPR 5%) | TPR old | TPR new |
+|---|---|---|---|---|
+| SegFormer A | 0.035 | 0.090 | 0.875 | 0.928 |
+| SegFormer B | 0.029 | 0.113 | 0.928 | 0.957 |
+
+- Dev FPR is 0.039 for every model by construction; on T1 it ranges 0.035-0.165 across seeds, i.e. the
+  false-alarm rate does **not** transfer from 51 dev authentic pages to the 115 T1 authentic pages.
+- So thresholds are diagnostics only; AUROC stays primary. A larger dev set (new receipts) is the fix.
+- TruFor/ELA: the rule flags 2 dev authentic pages and almost no edits (TPR 0.05 / 0.04), as expected at chance.
