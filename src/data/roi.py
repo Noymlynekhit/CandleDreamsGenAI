@@ -28,6 +28,16 @@ EDITABLE_CATEGORIES: dict[str, str] = {
     "total.total_price": "total",
     "total.cashprice": "amount",
     "total.changeprice": "amount",
+    # WildReceipt (src/data/wildreceipt.py): item names excluded -- their transcriptions have spaces stripped
+    "wildreceipt.Prod_price_value": "amount",
+    "wildreceipt.Subtotal_value": "amount",
+    "wildreceipt.Tax_value": "amount",
+    "wildreceipt.Tips_value": "amount",
+    "wildreceipt.Total_value": "total",
+    "wildreceipt.Prod_quantity_value": "quantity",
+    # SROIE (src/data/sroie.py): only the annotated total and single-price lines are known
+    "sroie.total": "total",
+    "sroie.amount": "amount",
 }
 
 SIZE_BINS = (("small", 0, 1_500), ("medium", 1_500, 6_000), ("large", 6_000, 10**9))  # px^2

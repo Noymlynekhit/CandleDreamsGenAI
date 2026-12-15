@@ -37,6 +37,8 @@ def main() -> None:
     ap.add_argument("--aiforge", type=Path, nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--max-dist", type=int, default=40)
+    ap.add_argument("--source-dataset", default="cord",
+                    help="AIForge source_dataset tag to match against this registry: cord / wildreceipt / sroie")
     args = ap.parse_args()
 
     reg = list(read_jsonl(args.registry))
@@ -45,18 +47,35 @@ def main() -> None:
     queries: list[tuple[str, str, Path]] = []  # (dataset, image ref, path)
     for root in args.aiforge:
         for m in read_jsonl(root / "metadata.jsonl"):
-            if m.get("split") == "testing" and m.get("source_dataset") == "cord":
+            if m.get("split") == "testing" and m.get("source_dataset") == args.source_dataset:
                 queries.append((root.name, m["image"], root / m["image"]))
         auth = root / "TestingSet" / "authentic"
         if auth.exists():
-            queries += [(root.name, f"TestingSet/authentic/{p.name}", p) for p in sorted(auth.glob("cord_*.png"))]
+            queries += [(root.name, f"TestingSet/authentic/{p.name}", p)
+                        for p in sorted(auth.glob(f"{args.source_dataset}_*.png"))]
+
+    rotated: dict[int, np.ndarray] = {}  # hashes of 90/180/270-degree rotated sources, built on first need
+
+    def rot_bank(angle: int) -> np.ndarray:
+        if angle not in rotated:
+            rotated[angle] = np.stack([imagehash.phash(Image.open(args.sources_root / r["image_path"]).convert("L")
+                                                       .rotate(angle, expand=True), hash_size=16).hash.flatten()
+                                       for r in reg])
+        return rotated[angle]
 
     matches, ambiguous, unmatched = [], [], []
     for ds, ref, path in queries:
-        d = (H != phash(path)[None]).sum(1)
+        q = phash(path)
+        d, angle = (H != q[None]).sum(1), 0
+        if d.min() > args.max_dist:
+            # AIForge sometimes used the EXIF-rotated photo while our source keeps raw pixels (WildReceipt)
+            for a in (90, 180, 270):
+                da = (rot_bank(a) != q[None]).sum(1)
+                if da.min() < d.min():
+                    d, angle = da, a
         i, j = np.argsort(d)[:2]
         rec = {"aiforge": ds, "image": ref, "doc_id": reg[i]["doc_id"], "group_id": reg[i]["group_id"],
-               "split": reg[i]["split"], "dist": int(d[i]), "runner_up_dist": int(d[j])}
+               "split": reg[i]["split"], "dist": int(d[i]), "runner_up_dist": int(d[j]), "rotation": angle}
         if d[i] > args.max_dist:
             unmatched.append(rec)
         elif d[j] - d[i] >= 8:

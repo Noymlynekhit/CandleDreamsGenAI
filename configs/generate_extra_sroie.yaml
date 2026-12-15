@@ -1,0 +1,25 @@
+# Final dataset, extra receipts (restores the train budget cut by the AIForge-Doc ban): SROIE receipts
+# not behind any AIForge-Doc T2/T3 image, train/dev only. SAME editors, roles, post-processing and QC as
+# interim_v1 (generate_interim_local.yaml), so A and B stay paired on the same field and target text.
+registry: data/processed/sroie/registry_unbanned.jsonl
+source_root: data/raw/sroie
+out_dir: data/processed/extra_sroie_v1
+seed: 1234
+splits: [train, dev]
+max_docs_per_split: {}   # all unbanned receipts
+include_authentic: true
+roles: {amount: 0.4, total: 0.2, item_name: 0.3, quantity: 0.1}
+postprocess: {p_jpeg: 0.8, jpeg_quality: [70, 95], rescale_choices: [1.0, 1.0, 0.9, 0.75], noise_choices: [0.0, 0.0, 1.0, 2.0]}
+qc:
+  tau: 12
+  min_changed_frac: 0.05
+  ocr: easyocr
+  max_cer: null          # gate is computed by src.generation.gate, not used to reject here
+editors:
+  - type: text_rerender                       # condition A
+  - type: glyph_diffusion                     # condition B (render-and-harmonise, proposal fallback)
+    backend: sdxl_inpaint
+    model_id: diffusers/stable-diffusion-xl-1.0-inpainting-0.1
+    strength: 0.45
+    context: 512
+    steps: 30

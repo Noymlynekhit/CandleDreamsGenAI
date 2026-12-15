@@ -150,6 +150,11 @@ def main() -> None:
     ap.add_argument("--sources", type=Path, required=True, help="sources.jsonl from a loader")
     ap.add_argument("--out", type=Path, required=True, help="registry.jsonl to write")
     ap.add_argument("--max-hamming", type=int, default=24)
+    ap.add_argument("--group-prefix", default="",
+                    help="prefix for group ids (e.g. 'wr-') so registries of several datasets can be merged")
+    ap.add_argument("--ratios", default=None, help="e.g. train=0.85,dev=0.15 (default 0.70/0.15/0.15)")
+    ap.add_argument("--ignore-official-test", action="store_true",
+                    help="split every group by --ratios, ignoring the dataset's own test split")
     args = ap.parse_args()
 
     root = args.sources.parent
@@ -157,7 +162,10 @@ def main() -> None:
     for d in docs:
         d.phash = compute_phash(root / d.image_path)
     group_near_duplicates(docs, args.max_hamming)
-    split_of = assign_splits(docs)
+    for d in docs:
+        d.group_id = f"{args.group_prefix}{d.group_id}"
+    ratios = {k: float(v) for k, v in (kv.split("=") for kv in args.ratios.split(","))} if args.ratios else None
+    split_of = assign_splits(docs, ratios, respect_official_test=not args.ignore_official_test)
     rows = [{**asdict(d), "split": split_of[d.group_id]} for d in docs]
     write_jsonl(args.out, rows)
     counts: dict[str, int] = defaultdict(int)
