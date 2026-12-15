@@ -2,6 +2,8 @@
 
 Samples: 2998 | rejects: 0
 
+_Interpretation lines were drafted from the tables below; re-running `src/eda/analysis.py` regenerates this file with TODO lines, so copy them over if you rerun it._
+
 ## 1. Sanity
 
 | split   | label     | editor             |   n |
@@ -32,7 +34,7 @@ Image size (px):
 
 ![01_sanity.png](01_sanity.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** All 2,998 pages and their masks are present with no duplicates, and pages are 1,000 px wide but 1,000-2,960 px tall, so models score the full page with a sliding window instead of squashing it to a square.
 
 ## 2. Coverage
 
@@ -77,7 +79,7 @@ Field categories:
 
 ![02_coverage.png](02_coverage.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** Small boxes are rare (9 of 719 amount and item-name edits) and quantities are almost always small, so small-box results have wide intervals; oversampling small boxes is one of the planned dev ablations.
 
 ## 3. Realism
 
@@ -91,7 +93,7 @@ ROI vs same-size region elsewhere (per editor; mean/std over samples):
 ![03_realism_stats.png](03_realism_stats.png)
 ![03_roi_crops.png](03_roi_crops.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** A and B change the field's brightness and contrast by the same amount (ROI std 34.7 vs 34.5), so the two conditions are matched in low-level statistics and differ in how the text is made, which is what H2 needs.
 
 ## 4. Variability
 
@@ -107,7 +109,7 @@ Near-duplicate pHash pairs between different source docs (Hamming <= 6) within e
 
 ![04_roi_area.png](04_roi_area.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** Receipts repeat (450 near-duplicate image pairs in train), so near-duplicates are grouped before splitting and every confidence interval resamples whole groups.
 
 ## 5. Label quality
 
@@ -124,7 +126,7 @@ _(empty)_
 
 ![05_label_quality.png](05_label_quality.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** Only about a third of the field box actually changes (IoU 0.32-0.36 with the changed pixels), so pixel F1 against the whole box understates localisation; we keep the box as the label because AIForge-Doc (T2/T3) uses whole-field masks.
 
 ## 6. Leakage / shortcuts
 
@@ -134,7 +136,7 @@ _(empty)_
 
 ![06_shortcuts.png](06_shortcuts.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** A decision tree on nuisance features only (size, compression, noise) is at chance (AUROC 0.500, grouped CV), so post-processing does not give the label away and needs no change.
 
 ## 7. Bias & balance
 
@@ -164,7 +166,7 @@ Editor per split (tampered):
 
 ![07_balance.png](07_balance.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** Each condition trains on a 1:1 mix (authentic + its own edits) and roles land near the target mix (train: amount 40%, item name 32%, total 21%, quantity 8% vs 10% planned, because receipts without a quantity field fall back to another role).
 
 ## 8. Difficulty
 
@@ -192,4 +194,4 @@ Edit-strength statistics per editor:
 
 ![08_difficulty.png](08_difficulty.png)
 
-**Interpretation:** TODO (students: one sentence - what does this tell us, and what would we change?)
+**Interpretation (draft, 15 Dec; check and reword before submission):** B changes slightly more of the box than A (39.6% vs 35.2% of pixels), while the subtlest edits are A's one-digit changes in long fields, so the size x role analysis and the manual audit are needed before reading B's advantage as a pure generator effect.

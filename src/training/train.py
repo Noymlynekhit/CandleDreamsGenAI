@@ -66,6 +66,13 @@ def main() -> None:
     ban = load_banlist(cfg.get("exclude_docs_file"))  # AIForge-Doc T2/T3 source receipts (leakage, slide 14)
     train_recs = load_records(data_dir, "train", editors, exclude_docs=ban)
     dev_recs = load_records(data_dir, "dev", cfg.get("dev_editors", editors), exclude_docs=ban)
+    k_small = int(cfg.get("oversample_small", 1))  # dev ablation: repeat small-box edits k times per epoch
+    if k_small > 1:
+        small = [r for r in train_recs if r["label"] == "tampered" and r.get("qc", {}).get("size_bin") == "small"]
+        train_recs = train_recs + small * (k_small - 1)
+        print(f"oversample_small={k_small}: {len(small)} small-box edits repeated")
+    select = cfg.get("checkpoint_select", "best_dev")  # dev ablation: "last" = fixed-length training, no early stop
+    assert select in ("best_dev", "last"), select
     if cfg.get("max_dev"):
         dev_recs = sample_groups(dev_recs, cfg["max_dev"], seed=0)  # same subset for every run/seed
     print(f"train {len(train_recs)} pages | dev {len(dev_recs)} pages | editors={editors} | device={device}")
@@ -110,7 +117,11 @@ def main() -> None:
         with open(log_path, "a", newline="") as f:
             csv.writer(f).writerow(row)
         print(f"epoch {epoch}: loss {row[2]:.4f} dev_auroc {dev.get('auroc')} dev_pixF1 {dev['pixel_f1']:.3f}")
-        if score > best:
+        if select == "last":  # fixed length: the checkpoint used is simply the final epoch's
+            best = score
+            torch.save({"model": model.state_dict(), "config": cfg, "seed": seed, "epoch": epoch, "dev": dev},
+                       out_dir / "best.pt")
+        elif score > best:
             best, patience_left = score, cfg.get("patience", 3)
             torch.save({"model": model.state_dict(), "config": cfg, "seed": seed, "epoch": epoch, "dev": dev},
                        out_dir / "best.pt")
@@ -121,7 +132,7 @@ def main() -> None:
                 break
     (out_dir / "train_summary.json").write_text(json.dumps(
         {"run": run_name, "best_dev_score": best, "steps": step, "seconds": round(time.time() - t0),
-         "n_train_pages": len(train_recs), "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None},
+         "n_train_pages": len(train_recs), "checkpoint_select": select, "oversample_small": k_small, "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None},
         indent=2))
 
 
