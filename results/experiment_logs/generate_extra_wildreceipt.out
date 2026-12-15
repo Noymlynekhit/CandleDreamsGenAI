@@ -15,3 +15,13 @@ W1215 17:37:18.783000 24396 .venv\Lib\site-packages\torch\distributed\elastic\mu
 Loading weights:  32%|███▏      | 165/517 [00:00<00:02, 171.77it/s][ALoading weights: 100%|██████████| 517/517 [00:00<00:00, 543.96it/s]
 Loading pipeline components...:  43%|████▎     | 3/7 [00:01<00:02,  1.96it/s]The config attributes {'decay': 0.9999, 'inv_gamma': 1.0, 'min_decay': 0.0, 'optimization_step': 37000, 'power': 0.6666666666666666, 'update_after_step': 0, 'use_ema_warmup': False} were passed to UNet2DConditionModel, but are not expected and will be ignored. Please verify your config.json configuration file.
 Loading pipeline components...:  71%|███████▏  | 5/7 [00:01<00:00,  2.97it/s]Loading pipeline components...: 100%|██████████| 7/7 [00:01<00:00,  3.73it/s]
+[dev] 167 docs, 162 with an editable field
+{
+ "dev/glyph_sdxl_inpaint": 162,
+ "dev/none": 167,
+ "dev/text_rerender": 162,
+ "train/glyph_sdxl_inpaint": 702,
+ "train/none": 731,
+ "train/text_rerender": 702
+}
+rejected: Counter({'edit_too_weak': 4})

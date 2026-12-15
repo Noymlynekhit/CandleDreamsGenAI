@@ -46,6 +46,15 @@ def merge(sources: list[Path], out: Path, rule: str, max_cer: float) -> tuple[li
             r["source_dir"] = src.name
             rows.append(r)
     bad_docs = {r["doc_id"] for r in rows if r["split"] == "train" and fails(r, rule, max_cer)}
+    # a TRAIN receipt whose other edit was rejected at generation is unpaired: drop its edit too,
+    # so conditions A and B train on exactly the same receipts
+    editors: dict[str, set] = {}
+    for r in rows:
+        if r["split"] == "train" and r["label"] == "tampered":
+            editors.setdefault(r["doc_id"], set()).add(r["editor"])
+    all_editors = set().union(*editors.values()) if editors else set()
+    unpaired = {d for d, e in editors.items() if e != all_editors}
+    bad_docs |= unpaired
     kept = []
     for r in rows:
         if r["doc_id"] in bad_docs:
@@ -55,7 +64,7 @@ def merge(sources: list[Path], out: Path, rule: str, max_cer: float) -> tuple[li
         kept.append(r)
     assert_no_leakage(kept)
     info = {"sources": [str(s) for s in sources], "filter": rule, "max_cer": max_cer if rule == "ocr" else None,
-            "train_receipts_filtered": len(bad_docs),
+            "train_receipts_filtered": len(bad_docs), "train_receipts_unpaired": len(unpaired),
             "pages": {f"{s}/{e}": n for (s, e), n in sorted(Counter((r["split"], r["editor"]) for r in kept).items())},
             "train_receipts_with_edits": len({r["doc_id"] for r in kept if r["split"] == "train" and r["label"] == "tampered"}),
             "by_source_split": {f"{d}/{s}": n for (d, s), n in sorted(Counter(
