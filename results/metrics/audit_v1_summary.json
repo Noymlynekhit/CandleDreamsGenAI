@@ -1,0 +1,101 @@
+{
+  "raters": [
+    "Sean"
+  ],
+  "n_items_key": 200,
+  "n_rated": {
+    "Sean": 200
+  },
+  "label_rates": {
+    "glyph_sdxl_inpaint|readable": {
+      "n": 59,
+      "sample_share": {
+        "correct": 0.11864406779661017,
+        "wrong": 0.864406779661017,
+        "garbled": 0.01694915254237288,
+        "erased": 0.0,
+        "other": 0.0
+      },
+      "pool_share": {
+        "correct": 0.06031746031746032,
+        "wrong": 0.9120181405895692,
+        "garbled": 0.02766439909297052,
+        "erased": 0.0,
+        "other": 0.0
+      },
+      "artifact_share": 0.0
+    },
+    "glyph_sdxl_inpaint|unreadable": {
+      "n": 59,
+      "sample_share": {
+        "correct": 0.11864406779661017,
+        "wrong": 0.6271186440677966,
+        "garbled": 0.05084745762711865,
+        "erased": 0.2033898305084746,
+        "other": 0.0
+      },
+      "pool_share": {
+        "correct": 0.09448818897637794,
+        "wrong": 0.6645669291338583,
+        "garbled": 0.06299212598425195,
+        "erased": 0.17795275590551177,
+        "other": 0.0
+      },
+      "artifact_share": 0.0
+    },
+    "text_rerender|readable": {
+      "n": 59,
+      "sample_share": {
+        "correct": 0.0,
+        "wrong": 1.0,
+        "garbled": 0.0,
+        "erased": 0.0,
+        "other": 0.0
+      },
+      "pool_share": {
+        "correct": 0.0,
+        "wrong": 1.0,
+        "garbled": 0.0,
+        "erased": 0.0,
+        "other": 0.0
+      },
+      "artifact_share": 0.0
+    },
+    "text_rerender|unreadable": {
+      "n": 23,
+      "sample_share": {
+        "correct": 0.043478260869565216,
+        "wrong": 0.8695652173913043,
+        "garbled": 0.0,
+        "erased": 0.08695652173913043,
+        "other": 0.0
+      },
+      "pool_share": {
+        "correct": 0.043478260869565216,
+        "wrong": 0.8695652173913043,
+        "garbled": 0.0,
+        "erased": 0.08695652173913043,
+        "other": 0.0
+      },
+      "artifact_share": 0.0
+    }
+  },
+  "ocr_vs_human": {
+    "correct": {
+      "ocr_readable": 7,
+      "ocr_unreadable": 8
+    },
+    "erased": {
+      "ocr_readable": 0,
+      "ocr_unreadable": 14
+    },
+    "garbled": {
+      "ocr_readable": 1,
+      "ocr_unreadable": 3
+    },
+    "wrong": {
+      "ocr_readable": 110,
+      "ocr_unreadable": 57
+    }
+  }
+}
