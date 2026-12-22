@@ -197,3 +197,37 @@ authentic pages only, dev FPR <= 5% (k = 2 of 51). Now the default in `evaluate.
   false-alarm rate does **not** transfer from 51 dev authentic pages to the 115 T1 authentic pages.
 - So thresholds are diagnostics only; AUROC stays primary. A larger dev set (new receipts) is the fix.
 - TruFor/ELA: the rule flags 2 dev authentic pages and almost no edits (TPR 0.05 / 0.04), as expected at chance.
+
+## 9. Final models (final_v1): SegFormer-B2 A vs B, 3 seeds, dev and T1-AnyText (22 Dec)
+
+Data `data/processed/final_v1` = CORD (interim_v1) + WildReceipt + SROIE, train filter OCR-only CER <= 0.2
+(`docs/filter_rule.md`, committed b78fa50 before training). After the AIForge ban (`aiforge_banlist_all.json`)
+each condition trains on 2,526 pages (1,691 authentic + 835 edits); dev = 936 pages (312 authentic, 312 A + 312 B
+edits). Configs `configs/train_final_{A,B_glyph}.yaml` (differ only in train_editors/run_name), early stop on
+dev AUROC over both edit types, ~11 min/epoch, 55-140 min/run. Thresholds: dev-only rule (dev FPR <= 5%), frozen
+for T1 (`--threshold-from`). Tables: `results/tables/final/{overall,by_editor}.md` (generated, do not hand-edit).
+
+| page AUROC [95% CI] | dev s0 | dev s1 | dev s2 | T1-AnyText s0 | T1-AnyText s1 | T1-AnyText s2 |
+|---|---|---|---|---|---|---|
+| A (text_rerender) | 0.917 [0.901, 0.930] | 0.910 [0.894, 0.925] | 0.915 [0.900, 0.930] | 0.942 [0.908, 0.969] | 0.942 [0.913, 0.970] | 0.970 [0.946, 0.990] |
+| B (glyph SDXL) | 0.972 [0.961, 0.982] | 0.970 [0.960, 0.979] | 0.974 [0.963, 0.984] | 0.981 [0.963, 0.994] | 0.977 [0.957, 0.994] | 0.973 [0.946, 0.993] |
+
+Paired group bootstrap AUROC(B) - AUROC(A) (`results/metrics/compare_fin_{dev,t1_anytext}_s{0,1,2}.json`):
+
+| set | s0 | s1 | s2 | mean | H2 rule (mean > 0, CI excl. 0 in >= 2/3 seeds) |
+|---|---|---|---|---|---|
+| dev, all edits | +0.055 [+0.041, +0.070] | +0.060 [+0.045, +0.075] | +0.059 [+0.043, +0.074] | +0.058 | met (3/3) |
+| dev, A-type edits only | -0.005 [-0.014, +0.003] | -0.001 [-0.010, +0.007] | -0.004 [-0.014, +0.006] | -0.003 | n/a: B is not worse on A's own edits |
+| dev, B-type edits only | +0.116 | +0.121 | +0.121 | +0.119 | in-distribution for B |
+| **T1-AnyText (unseen generator)** | **+0.039 [+0.011, +0.070]** | **+0.035 [+0.007, +0.063]** | +0.003 [-0.020, +0.023] | **+0.026** | **met (2/3)** |
+
+- H1 on T1-AnyText (B - TruFor, `compare_fin_h1_t1_anytext_s*.json`): +0.500 [0.480, 0.518], +0.496 [0.474, 0.517],
+  +0.491 [0.463, 0.517]: TruFor is at chance (0.482), B is near ceiling.
+- Secondary on T1 at the frozen threshold: TPR A 0.817/0.870/0.922, B 0.913/0.939/0.948; FPR A 0.070/0.026/0.009,
+  B 0.061/0.009/0.026; pixel F1 A 0.648/0.686/0.764, B 0.824/0.803/0.834.
+- Compared with the interim models (CORD only, section 6), T1-AnyText AUROC is a bit lower for both conditions
+  (interim A 0.953-0.965, B 0.983-0.992) and the B - A gap is about the same on average (+0.026 vs +0.028 interim
+  mean of per-seed differences), but seed 2 is now at 0. T1 is CORD-only, so adding WildReceipt/SROIE dilutes
+  in-domain training; this is a candidate explanation, not tested.
+- These are dev/T1 numbers only. T2/T3 (AIForge-Doc) stay sealed until the freeze is agreed (`docs/freeze.md`).
+- TruFor's dev row in `results/tables/final/overall.md` is on the interim dev set (153 pages), not final_v1 dev.

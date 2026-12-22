@@ -1,0 +1,37 @@
+train 2526 pages | dev 300 pages | editors=['glyph_sdxl_inpaint'] | device=cuda
+W1221 23:06:30.619000 12160 .venv\Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+Loading weights:   0%|          | 0/364 [00:00<?, ?it/s]Loading weights: 100%|██████████| 364/364 [00:00<00:00, 11568.83it/s]
+[transformers] [1mSegformerForSemanticSegmentation LOAD REPORT[0m from: nvidia/mit-b2
+Key                                                     | Status     | 
+--------------------------------------------------------+------------+-
+classifier.bias                                         | UNEXPECTED | 
+classifier.weight                                       | UNEXPECTED | 
+decode_head.linear_fuse.weight                          | MISSING    | 
+decode_head.batch_norm.running_var                      | MISSING    | 
+decode_head.batch_norm.bias                             | MISSING    | 
+decode_head.batch_norm.weight                           | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | MISSING    | 
+decode_head.batch_norm.num_batches_tracked              | MISSING    | 
+decode_head.classifier.bias                             | MISSING    | 
+decode_head.batch_norm.running_mean                     | MISSING    | 
+decode_head.classifier.weight                           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+epoch 0: loss 0.3696 dev_auroc 0.9548000000000001 dev_pixF1 0.773
+epoch 1: loss 0.1635 dev_auroc 0.952775 dev_pixF1 0.807
+epoch 2: loss 0.1209 dev_auroc 0.9428249999999999 dev_pixF1 0.788
+epoch 3: loss 0.1006 dev_auroc 0.9606 dev_pixF1 0.824
+epoch 4: loss 0.0864 dev_auroc 0.97075 dev_pixF1 0.832
+epoch 5: loss 0.0762 dev_auroc 0.96385 dev_pixF1 0.835
+epoch 6: loss 0.0650 dev_auroc 0.960225 dev_pixF1 0.822
+epoch 7: loss 0.0538 dev_auroc 0.9573750000000001 dev_pixF1 0.800
+epoch 8: loss 0.0562 dev_auroc 0.9757000000000001 dev_pixF1 0.838
+epoch 9: loss 0.0487 dev_auroc 0.962575 dev_pixF1 0.834
+epoch 10: loss 0.0462 dev_auroc 0.975275 dev_pixF1 0.845
+epoch 11: loss 0.0411 dev_auroc 0.973 dev_pixF1 0.830
+epoch 12: loss 0.0400 dev_auroc 0.967 dev_pixF1 0.829
+early stop

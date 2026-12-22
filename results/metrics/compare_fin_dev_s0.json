@@ -1,0 +1,28 @@
+{
+  "a": "results\\predictions\\finA_s0_dev.csv",
+  "b": "results\\predictions\\finB_s0_dev.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.0553372575608152,
+    "ci_low": 0.04113541935809253,
+    "ci_high": 0.07015501413963954,
+    "n_boot_ok": 2000,
+    "n_pages": 936
+  },
+  "by_editor": {
+    "glyph_sdxl_inpaint": {
+      "point": 0.11583148422090728,
+      "ci_low": 0.08969741528271717,
+      "ci_high": 0.1427227570611712,
+      "n_boot_ok": 2000,
+      "n_pages": 624
+    },
+    "text_rerender": {
+      "point": -0.005156969099276765,
+      "ci_low": -0.013943369606388492,
+      "ci_high": 0.0028188048163503734,
+      "n_boot_ok": 2000,
+      "n_pages": 624
+    }
+  }
+}

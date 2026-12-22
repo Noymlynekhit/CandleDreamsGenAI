@@ -1,0 +1,21 @@
+{
+  "a": "results\\predictions\\finA_s2_t1_anytext.csv",
+  "b": "results\\predictions\\finB_s2_t1_anytext.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.0025708884688089295,
+    "ci_low": -0.019992939952437453,
+    "ci_high": 0.02269815074976282,
+    "n_boot_ok": 2000,
+    "n_pages": 230
+  },
+  "by_editor": {
+    "anytext": {
+      "point": 0.0025708884688089295,
+      "ci_low": -0.019992939952437453,
+      "ci_high": 0.02269815074976282,
+      "n_boot_ok": 2000,
+      "n_pages": 230
+    }
+  }
+}
