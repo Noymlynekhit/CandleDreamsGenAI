@@ -74,7 +74,7 @@ Paired A vs B difference (H2 statistic) and tables:
 | ≥ 3 papers table, completion plan slides | both | interim guide parts 2 and 6; `slides/` has only a README so far |
 | AIForge-Doc T2/T3 evaluation | later, both agree first | sealed. Needs a converter (AIForge metadata + masks -> our `metadata.jsonl` schema, like `t1_anytext_eval`) before `evaluate.py` can read it; not written yet |
 | Restore the train budget for the final | later | add WildReceipt/SROIE receipts not in any AIForge test set (ban cut train to 372 receipts) |
-| Optional: lower LR / longer warm-up | later | several runs peaked at epoch 0-3; tune on dev only, same change for A and B |
+| Optional: lower LR / longer warm-up | later | several runs peaked at epoch 0-3; tune on dev only, same change for A and B. Dev ablations (fixed length, small-box oversampling) done 22 Dec: section 10 |
 
 Sharing the data: `data/` and checkpoints are not in git (size, licences). Zip these, keeping the paths, to a
 shared drive (about 4.6 GB): `data/processed/interim_v1`, `data/processed/heldout_anytext_test`,
@@ -231,3 +231,44 @@ Paired group bootstrap AUROC(B) - AUROC(A) (`results/metrics/compare_fin_{dev,t1
   in-domain training; this is a candidate explanation, not tested.
 - These are dev/T1 numbers only. T2/T3 (AIForge-Doc) stay sealed until the freeze is agreed (`docs/freeze.md`).
 - TruFor's dev row in `results/tables/final/overall.md` is on the interim dev set (153 pages), not final_v1 dev.
+
+## 10. Dev ablations (seed 0, dev only, 22 Dec)
+
+Two training changes, each applied identically to A and B, everything else = the final config; checked on
+final_v1 dev only (no test set was evaluated with these models). Configs `configs/ablation_{fixedlen,smallx3}_{A,B_glyph}.yaml`,
+metrics `results/metrics/abl_*_s0_dev.json`, paired tests `results/metrics/compare_abl_*_dev_s0.json`.
+- **fixedlen**: 8 epochs, the last checkpoint is used (no early stopping, no dev-based checkpoint choice).
+- **smallx3**: edits with a small box repeated 3x per epoch (`oversample_small: 3`), early stopping as final.
+
+The final runs chose early checkpoints: A s0/s1 at epoch 0, A s2 at epoch 2, B s0/s1 at epoch 3 (B s2 at 8).
+A's dev AUROC on generative edits falls as it trains on traditional edits, so early stopping on both edit types
+picks A's first epoch.
+
+| dev page AUROC [95% CI] | final s0 | fixedlen s0 | smallx3 s0 |
+|---|---|---|---|
+| A | 0.917 [0.901, 0.930] | 0.907 [0.892, 0.922] | 0.912 [0.898, 0.927] |
+| B | 0.972 [0.961, 0.982] | 0.973 [0.963, 0.983] | 0.972 [0.962, 0.981] |
+| B - A (paired) | +0.055 [+0.041, +0.070] | +0.067 [+0.051, +0.081] | +0.061 [+0.046, +0.075] |
+| B - A, small boxes | +0.026 [-0.040, +0.090] | +0.102 [+0.041, +0.160] | +0.064 [+0.010, +0.116] |
+
+Paired change vs the final model of the same condition (ablation - final, dev):
+
+| | overall | small boxes | medium | large |
+|---|---|---|---|---|
+| A fixedlen | -0.010 [-0.021, +0.003] | -0.021 [-0.074, +0.030] | -0.012 | +0.001 |
+| A smallx3 | -0.005 [-0.014, +0.005] | +0.015 [-0.022, +0.055] | -0.009 | -0.004 |
+| B fixedlen | +0.002 [-0.006, +0.009] | **+0.055 [+0.006, +0.102]** | -0.006 | -0.007 |
+| B smallx3 | +0.000 [-0.007, +0.008] | **+0.052 [+0.011, +0.100]** | -0.006 | -0.011 [-0.021, -0.003] |
+
+Small-box rows (dev, at the dev threshold): B small-box AUROC 0.852 (final) -> 0.907 (fixedlen) / 0.905 (smallx3),
+TPR@5%FPR 0.61 -> 0.79 / 0.67, pixel F1 0.56 -> 0.64 / 0.63. A small-box AUROC 0.826 / 0.805 / 0.841.
+
+Reading:
+- Neither change moves overall dev AUROC (all within +/-0.01, CIs include 0), and the B - A gap stays positive
+  under both, so the H2 result does not hinge on early stopping or on box-size balance.
+- Small boxes are the weak spot (A 0.83, B 0.85 in the final models). Both changes lift B on small boxes by about
+  +0.05, at a small cost on medium/large boxes. Because fixed-length training (no oversampling) helps as much as
+  oversampling, the gain looks like "train B past epoch 3" more than "show more small boxes". A does not gain.
+- Limits: one seed, dev only, small-box edits are 82 of 624 edited dev pages, and dev was also used to pick the
+  final checkpoints. These are design hints for future work, not results; the frozen final models stay the
+  early-stopped ones in section 9.

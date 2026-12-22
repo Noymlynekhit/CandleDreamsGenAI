@@ -1,0 +1,51 @@
+{
+  "a": "results\\predictions\\abl_smallx3_A_s0_dev.csv",
+  "b": "results\\predictions\\abl_smallx3_B_s0_dev.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.060553295529257145,
+    "ci_low": 0.04602585306868959,
+    "ci_high": 0.07455233211843769,
+    "n_boot_ok": 2000,
+    "n_pages": 936
+  },
+  "by_editor": {
+    "glyph_sdxl_inpaint": {
+      "point": 0.1296587360289284,
+      "ci_low": 0.10316178153791994,
+      "ci_high": 0.15517216893453314,
+      "n_boot_ok": 2000,
+      "n_pages": 624
+    },
+    "text_rerender": {
+      "point": -0.008552144970414122,
+      "ci_low": -0.018457535181290195,
+      "ci_high": 0.00042826603533084123,
+      "n_boot_ok": 2000,
+      "n_pages": 624
+    }
+  },
+  "by_size": {
+    "large": {
+      "point": 0.029858299595141635,
+      "ci_low": 0.010446258204971201,
+      "ci_high": 0.050445276974829485,
+      "n_boot_ok": 2000,
+      "n_pages": 464
+    },
+    "medium": {
+      "point": 0.07174556213017758,
+      "ci_low": 0.05304828596819706,
+      "ci_high": 0.0912995943270959,
+      "n_boot_ok": 2000,
+      "n_pages": 702
+    },
+    "small": {
+      "point": 0.06421982489055644,
+      "ci_low": 0.010332623106060465,
+      "ci_high": 0.11589851570479923,
+      "n_boot_ok": 2000,
+      "n_pages": 394
+    }
+  }
+}

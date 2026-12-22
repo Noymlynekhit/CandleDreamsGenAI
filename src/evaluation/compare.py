@@ -3,7 +3,7 @@
     python -m src.evaluation.compare --a results/predictions/segA_s0_dev.csv \
         --b results/predictions/segB_s0_dev.csv --out results/metrics/compare_A_vs_B_dev.json
 
-Reports AUROC(B) - AUROC(A) overall and per editor with a group-clustered
+Reports AUROC(B) - AUROC(A) overall, per editor and per box size with a group-clustered
 paired bootstrap CI. Pages are matched by sample_id; a mismatch in the page sets
 is an error, because a difference measured on different pages is not paired.
 """
@@ -39,9 +39,11 @@ def main() -> None:
     auth = m[m.label == 0]
     res = {"a": str(args.a), "b": str(args.b), "statistic": "AUROC(B) - AUROC(A)", "overall": diff(m),
            "by_editor": {ed: diff(pd.concat([g, auth])) for ed, g in m[m.label == 1].groupby("editor")}}
+    if "size_bin" in m:   # edited pages of one box size vs all authentic pages (same convention as by_editor)
+        res["by_size"] = {s: diff(pd.concat([g, auth])) for s, g in m[m.label == 1].groupby("size_bin")}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(res, indent=2, default=float))
-    for k, v in [("overall", res["overall"]), *res["by_editor"].items()]:
+    for k, v in [("overall", res["overall"]), *res["by_editor"].items(), *res.get("by_size", {}).items()]:
         print(f"{k:18s} {v['point']:+.3f}  95% CI [{v['ci_low']:+.3f}, {v['ci_high']:+.3f}]  n={v['n_pages']}")
 
 
