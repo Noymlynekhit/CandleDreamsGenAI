@@ -1,11 +1,16 @@
-# Interim handoff: dataset, SegFormer A vs B (3 seeds) and held-out AnyText test done
+# Project handoff: interim results, final models, dev ablations and the AIForge-Doc test
 
-Status on 1 Dec 2026. Done: dataset + leakage ban, EDA, ELA baseline, SegFormer A and B (seeds 0-2) on dev,
-the held-out AnyText test (sections 5-6) and the TruFor zero-shot baseline (section 7). Next steps and owners: section 4. Repo rules and setup: `CLAUDE.md`.
-Every number below comes from files in `results/` or `data/processed/`, nothing is typed by hand.
+Status on 22 Dec 2026: **experiments complete and frozen.** Sections 5-8 are the interim results (CORD only,
+1 Dec-15 Dec); section 9 the final models on `final_v1`; section 10 the dev ablations; section 11 the one-time
+AIForge-Doc T2/T3 test after the agreed freeze (`docs/freeze.md`). What is left (writing, slides): section 4.
+Repo rules and setup: `CLAUDE.md`. Every number below comes from files in `results/` or `data/processed/`.
 
-**Headline:** B (trained on generative edits) beats A (traditional edits) on dev (AUROC 0.983 vs 0.953) and on an
-unseen generator, AnyText (0.989 vs 0.961), in all 3 seeds. Biggest gain on small boxes and localisation.
+**Headline (final):** B (trained on generative edits) beats A (traditional edits) on every unseen-generator test
+set: T1-AnyText +0.026, AIForge-Doc v1 (T2) +0.047, v2 (T3) +0.130 page AUROC (H2 met on all three). B beats
+zero-shot TruFor on T1 and T3 but not on T2 (H1). Outside our own pipeline B drops to 0.68-0.74 AUROC.
+
+*Interim headline (1 Dec, CORD only, superseded):* B beat A on dev (AUROC 0.983 vs 0.953) and on AnyText
+(0.989 vs 0.961) in all 3 seeds.
 
 ## 1. What exists
 
@@ -16,7 +21,7 @@ unseen generator, AnyText (0.989 vs 0.961), in all 3 seeds. Biggest gain on smal
 | **Interim dataset** | `data/processed/interim_v1/` (3.8 GB) | per receipt: authentic + A `text_rerender` + B `glyph_sdxl_inpaint` (strength 0.45); 3,000 samples, 0 QC rejects |
 | Held-out generator test | `data/processed/heldout_anytext_test/` | AnyText edits of the 115 test_id receipts, same field/target/box as A and B |
 | **Leakage ban list** | `data/processed/aiforge_banlist.json` | 527 CORD receipts behind AIForge-Doc T2/T3 test images; excluded from train/dev |
-| AIForge-Doc test sets | `data/raw/aiforge_v1/`, `data/raw/aiforge_v2/` | T2/T3. **Sealed** until the model and protocol are frozen |
+| AIForge-Doc test sets | `data/raw/aiforge_v1/`, `data/raw/aiforge_v2/` | T2/T3. Opened once on 22 Dec after the freeze (section 11); CC BY-NC-SA, never committed |
 | Pilot results | `results/metrics/pilot_phase2_gate.txt`, `visuals/result_figures/pilot_phase1_editors.png` | editor choice evidence |
 | EDA | `visuals/result_figures/eda_interim_v1/` | 8 checks; interpretations still to write (TODO lines) |
 | Baseline ELA (dev) | `results/metrics/ela_dev.json` | AUROC 0.502 (chance), pixel IoU 0.01 |
@@ -65,15 +70,17 @@ Paired A vs B difference (H2 statistic) and tables:
 |---|---|---|
 | SegFormer A and B, 3 seeds, dev | Sean | done (section 5) |
 | Held-out AnyText test (T1) | Sean | done (section 6) |
-| GitHub push | Sean | done 1 Dec: `Noymlynekhit/CandleDreamsGenAI`, branch `main` (code, configs, results; no data or checkpoints) |
-| **Share data + checkpoints** (list below) | Sean | blocker for anything Noy runs locally |
+| GitHub push | Sean | done 1 Dec and 22 Dec: `Noymlynekhit/CandleDreamsGenAI`, branch `main` (code, configs, results; no data or checkpoints) |
+| Share data + checkpoints (list below) | Sean | only needed if Noy re-runs anything locally; Sean ran every experiment on his PC |
 | TruFor zero-shot baseline | Sean | done 15 Dec (section 7): chance on dev (0.486) and T1-AnyText (0.482) |
-| **Manual edit audit** | Sean | **not used for the filter (21 Dec)**: Sean's single rating read "Wrong text" as "text was changed" (all 59 OCR-readable A edits rated wrong, incl. exact matches), so the train filter is OCR-only, CER <= 0.2 (`docs/filter_rule.md`). Sheet built 15 Dec: 200 blinded train edits, stratified by A/B x OCR-readable x role x size (`results/audit/audit_v1_key.csv`; raters must not open it). Each rater opens `data/audit/audit_v1_sheet.html` (25 MB, git-ignored, share directly), rates all 200, exports the CSV into `results/audit/`. Then `python -m src.evaluation.audit score --ratings results/audit/audit_v1_ratings_*.csv` -> kappa + label rates. Decides the quality filter for the matched rebuild |
-| Error-analysis slide | both | overlays already saved in `results/error_analysis/<run>/` (worst FN/FP per run); pick 3-4 and explain |
-| EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
-| ≥ 3 papers table, completion plan slides | both | interim guide parts 2 and 6; `slides/` has only a README so far |
+| **Manual edit audit** | Sean | **not used for the filter (21 Dec)**: Sean's single rating read "Wrong text" as "text was changed" (all 59 OCR-readable A edits rated wrong, incl. exact matches), so the train filter is OCR-only, CER <= 0.2 (`docs/filter_rule.md`). Sheet built 15 Dec: 200 blinded train edits, stratified by A/B x OCR-readable x role x size (`results/audit/audit_v1_key.csv`; raters must not open it). Each rater opens `data/audit/audit_v1_sheet.html` (25 MB, git-ignored, share directly), rates all 200, exports the CSV into `results/audit/`. Then `python -m src.evaluation.audit score --ratings results/audit/audit_v1_ratings_*.csv` -> kappa + label rates. Kept for the record only; it did not set any filter |
+| **Final slides / report** | both | **open**: results in sections 9-11; check the course guide for the final format. `slides/` has the midterm deck only |
+| Error-analysis slide | both | **open**: overlays saved locally in `results/error_analysis/<run>/` (worst FN/FP per run, incl. T2/T3; git-ignored); pick 3-4 and explain |
+| EDA interpretations (one sentence per plot) | both | **open**: one TODO line left in `visuals/result_figures/eda_interim_v1/summary.md` |
+| ≥ 3 papers table | both | **open**: interim guide part 2; the README's related-work table lists the candidates |
+| README team responsibilities | both | **open**: the Team table in `README.md` still says TODO |
 | AIForge-Doc T2/T3 evaluation | Sean | done 22 Dec after the freeze was agreed (section 11): H2 met on T2 and T3, H1 met on T3 but not on T2 |
-| Restore the train budget for the final | later | add WildReceipt/SROIE receipts not in any AIForge test set (ban cut train to 372 receipts) |
+| Restore the train budget for the final | Sean | done: WildReceipt + SROIE edits generated 15 Dec, `final_v1` built 21 Dec (`final_v1`, section 9); 2,526 train pages per condition after the ban |
 | Optional: lower LR / longer warm-up | later | several runs peaked at epoch 0-3; tune on dev only, same change for A and B. Dev ablations (fixed length, small-box oversampling) done 22 Dec: section 10 |
 
 Sharing the data: `data/` and checkpoints are not in git (size, licences). Zip these, keeping the paths, to a

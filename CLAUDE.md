@@ -5,12 +5,13 @@ Detect and localise AI-edited text fields on receipts. Research question (H2): d
 zero-shot detectors, on **unseen** generators?
 
 **Start here: `docs/interim_handoff.md`.** It has the current status, every decision since the proposal with its
-evidence, the results (sections 5-6) and the open items (section 4). Numbers there come from files in `results/`.
+evidence, the results (interim 5-8, final 9-11) and the open items (section 4). Numbers there come from files in `results/`.
 
 ## Hard rules (do not break these, they are what makes the results valid)
 - Thresholds and checkpoints are chosen on **dev only**. Test evaluation always passes
   `--threshold-from results/metrics/<same model>_dev.json`; `evaluate.py` refuses test splits without it.
-- **AIForge-Doc T2/T3 are sealed** until the model and protocol are frozen and both team members agree.
+- **AIForge-Doc T2/T3 were opened once on 22 Dec** under the agreed freeze (`docs/freeze.md`). Their results
+  are final: never tune, re-select or re-threshold anything on them.
 - Train and dev always use `exclude_docs_file: data/processed/aiforge_banlist.json` (527 CORD receipts are the
   sources of AIForge test images). `test_id` (T1) needs no ban.
 - A and B configs differ **only** in `train_editors` (and `run_name`). Any other change goes into both.
@@ -23,7 +24,7 @@ evidence, the results (sections 5-6) and the open items (section 4). Numbers the
 uv venv .venv --python 3.11
 uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu128
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
-.venv\Scripts\python.exe -m pytest -q tests          # 87 tests, CPU, should all pass
+.venv\Scripts\python.exe -m pytest -q tests          # 103 tests, CPU, should all pass
 ```
 Sean's working versions: Python 3.11.18, torch 2.11.0+cu128. `.venv-anytext` (separate, old transformers/diffusers)
 is only needed to *regenerate* AnyText edits via `scripts/anytext_worker.py`; evaluation does not need it.

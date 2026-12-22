@@ -4,9 +4,9 @@
 
 GenAI course project, HIT, 2026–27. Team: Sean Egorov, Noy Mlynek.
 
-> **Status (18 Nov 2026):** the pipeline code is in place and tested on CPU (unit tests + toy-data dry runs).
-> GPU generation on CORD and the baselines are the work for the **interim presentation (week 9)**. Every number in
-> *Results* will be filled in from `results/metrics/*.json`, never typed by hand.
+> **Status (22 Dec 2026): experiments complete and frozen.** Final models (3 seeds per condition), the dev
+> ablations and the one-time AIForge-Doc test (T2/T3) are done; see *Results* below. The full record, with every
+> decision and its evidence, is `docs/interim_handoff.md` (sections 9-11); the agreed protocol is `docs/freeze.md`.
 
 ---
 
@@ -32,25 +32,29 @@ Lecturer feedback on the proposal is built in: no synthetic company templates. I
 ## 3. Visual abstract
 ```mermaid
 flowchart LR
-  A[Real receipt<br/>CORD v2] --> B[Registry<br/>pHash groups,<br/>group-level splits]
+  A[Real receipt<br/>CORD v2, WildReceipt, SROIE] --> B[Registry<br/>pHash groups,<br/>group-level splits]
   B --> C[Field ROI + target text<br/>attribute-controlled]
   C --> D1[A: traditional edit<br/>erase + re-typeset]
-  C --> D2[B: generative edit<br/>SDXL inpaint / AnyText]
+  C --> D2[B: generative edit<br/>glyph-guided SDXL]
   C --> D0[Authentic copy]
   D0 & D1 & D2 --> E[Matched post-processing<br/>JPEG / resample / noise]
   E --> F[QC: outside-mask = 0,<br/>edit strength, OCR]
   F --> G[SegFormer-B2<br/>fine-tuned]
   G --> H[Pixel map → page score<br/>→ analyst review]
-  F -.held-out.-> T[Unseen generators:<br/>FLUX.1-Fill, AIForge-Doc]
+  F -.held-out.-> T[Unseen generators:<br/>AnyText T1, AIForge-Doc T2/T3]
 ```
 *TODO (interim):* export as `visuals/visual_abstract.png` with real input/output examples.
 
 ## 4. Datasets
 | Dataset | Role | Size (reported) | Labels used | Licence | Status |
 |---|---|---|---|---|---|
-| CORD v2 (`naver-clova-ix/cord-v2`) | Source receipts for all training and dev edits | 800 / 100 / 100 | Line-level category + word quads → field ROIs | CC BY 4.0 | Loader ready (`src/data/cord.py`) |
-| AIForge-Doc v1/v2 (HF `Scam-AI/...`) | **External test only**, unseen generators | v2: 2,453 / 613 pairs | Field masks | Access request | Request in week 1 |
-| Generated: `interim_v1` | Train/dev/test of our own edits | ≈1,000 authentic + ≈1,000 per editor | Semantic mask = edited box | Inherits CC BY 4.0 + generator terms | To generate (week 1–2) |
+| CORD v2 (`naver-clova-ix/cord-v2`) | Source receipts (train/dev/test_id) | 800 / 100 / 100 | Line-level category + word quads → field ROIs | CC BY 4.0 | Used (`src/data/cord.py`) |
+| WildReceipt, SROIE | Extra train/dev source receipts (numeric fields only), added for the final | 731 + 620 train, 167 + 99 dev | Field boxes | Each dataset's own terms (public research datasets) | Used |
+| AIForge-Doc v1/v2 (HF, gated) | **External test only** (T2 = v1, T3 = v2), unseen generators | T2 1,278 / T3 1,080 receipt pages | Field masks | CC BY-NC-SA, never committed | Opened once, 22 Dec |
+| Generated: `final_v1` | Our own edits: train/dev + T1 (`test_id`) | train 2,124 authentic + 1,091 per editor; dev 378 + 373; test_id 115 each | Semantic mask = edited box | Inherits source licences + generator terms | Built (train filter OCR CER ≤ 0.2, `docs/filter_rule.md`) |
+
+Receipts that are sources of AIForge-Doc test images (pHash match) are banned from train and dev
+(`data/processed/aiforge_banlist_all.json`), which leaves 2,526 train pages per condition and 936 dev pages.
 
 **Splits.** Near-duplicate receipts (pHash, Hamming ≤ 24/256) are merged into one group *before* any edit is made.
 Splits are assigned per group. CORD's official splits are kept (train → `train`, validation → `dev`, test → `test_id`),
@@ -74,16 +78,18 @@ the scripts that rebuild everything.
 | Component | Model | Why |
 |---|---|---|
 | Traditional editor (A) | OpenCV inpainting + font-matched re-typesetting | Matched-budget control: the edit method is the only variable |
-| Generative editor (B1) | SDXL inpainting 0.1 (`diffusers`) | Strong open inpainter that fits a T4. Text-agnostic. |
-| Generative editor (B2) | AnyText (ICLR 2024, Apache-2.0) | Writes a *specified* string: the realistic fraud case |
-| Fallback (B2′) | Glyph-guided SDXL (re-typeset, then regenerate at strength 0.55) | Used if AnyText cannot be installed |
-| Held-out generator | FLUX.1-Fill-dev, 4-bit | Unseen-generator test. Non-commercial licence, academic use. |
-| Baseline B0 | Error Level Analysis | Training-free classical forensics |
-| Baseline B1 | TruFor (pretrained, zero-shot) | Published SOTA reference: done, chance-level on our receipts (see `docs/interim_handoff.md` section 7) |
+| Generative editor (B, used) | Glyph-guided SDXL inpainting (re-typeset, then regenerate at strength 0.45) | Writes the specified text and passed the pilot gate. Plain SDXL inpainting was dropped (it erased fields). |
+| Held-out generator (T1) | AnyText (ICLR 2024, Apache-2.0) | Failed the readability gate for training, so it became the unseen-generator test on `test_id` |
+| Held-out generators (T2/T3) | AIForge-Doc v1 (Gemini-Nano, Qwen-inpaint), v2 (GPT-image-2) | External unseen-generator test, opened once after the freeze |
+| Baseline B0 | Error Level Analysis | Training-free classical forensics: chance on dev (0.502) |
+| Baseline B1 | TruFor (pretrained, zero-shot) | Published SOTA reference (H1) |
+
+FLUX.1-Fill was planned as a held-out generator; it is supported in `src/generation/diffusion.py` but was not run,
+because AnyText and AIForge-Doc already cover the unseen-generator tests.
 | Main model | SegFormer-B2 (MiT-B2 ImageNet init) | Hierarchical encoder keeps small-region detail; ~27M params; fits a 16 GB GPU |
 
 Inference uses overlapping 512 px sliding windows (receipts are tall and the edit is small). The page score is the
-mean of the top 0.1% of pixel probabilities.
+mean of the 500 highest pixel probabilities (`page_score` in `src/evaluation/metrics.py`).
 
 ## 6. Data augmentation and generation
 *Code:* `src/generation/`. *Configs:* `configs/generate_*.yaml`. *Per-sample record:* `metadata.jsonl`.
@@ -107,16 +113,17 @@ mean of the top 0.1% of pixel probabilities.
   traditional editor changes glyph pixels plus inpainted background. The label is the whole box for all editors, and EDA
   check 5 reports the changed-pixel fraction per editor.
 - Condition A's checkpoint is selected on dev pages that include generative edits (no single generator is favoured).
-  The clean unseen-generator claim therefore rests on `test_id` and the held-out generators (FLUX.1-Fill, AIForge-Doc),
+  The clean unseen-generator claim therefore rests on the held-out generators (AnyText on `test_id`, AIForge-Doc),
   not on dev.
 - Amount fields are re-typeset right-aligned and text fields left-aligned, as on CORD receipts. Fonts are open
   substitutes (DejaVu/Liberation), not the printers' fonts, which is a realistic cue for a manual forgery.
 
 ## 7. Training process
-`python -m src.training.train --config configs/train_segformer_A.yaml --seed 0`
+`python -m src.training.train --config configs/train_final_A.yaml --seed 0` (and `train_final_B_glyph.yaml`; the two
+configs differ only in `train_editors` and `run_name`)
 
 AdamW (lr 6e-5, wd 0.01), poly schedule, 15 epochs, early stop (patience 4), batch 8 × 512² crops, BCE (pos_weight 10)
-+ Dice on tampered crops, AMP on a T4. On tampered pages 70% of crops are placed over the edit. With the 1:1
++ Dice on tampered crops, AMP on an RTX 5060 Ti 16 GB (about 11 min per epoch on `final_v1`). On tampered pages 70% of crops are placed over the edit. With the 1:1
 authentic:tampered ratio, about 35% of all crops therefore contain edited pixels. Crop randomness is seeded per
 (seed, epoch, item), so it is reproducible and does not repeat across DataLoader workers. Checkpoints are selected on **dev** page-AUROC, and the test
 splits are never loaded. Seeds 0/1/2 are used for the final report. Hardware and time are logged to `train_summary.json`.
@@ -145,7 +152,37 @@ python -m src.evaluation.predict --model segformer --ckpt results/checkpoints/se
 The page score is an uncalibrated suspicion score for prioritising review. It is not a fraud probability.
 
 ## 9. Results
-*Pending interim (week 9).* Tables will be generated from `results/metrics/*.json`.
+Final models: SegFormer-B2 on `final_v1`, seeds 0/1/2 per condition, page threshold fit on dev (FPR ≤ 5%) and
+frozen for every test set. Generated tables: `results/tables/final/overall.md`, `by_editor.md`,
+`t2_t3_compare.csv`; paired tests: `results/metrics/compare_fin*.json`. Details and caveats:
+`docs/interim_handoff.md` sections 9–11.
+
+**Page AUROC, per seed (s0 / s1 / s2):**
+
+| Test set | A (traditional edits) | B (generative edits) | TruFor (zero-shot) |
+|---|---|---|---|
+| Dev (our edits, both types) | 0.917 / 0.910 / 0.915 | 0.972 / 0.970 / 0.974 | – |
+| T1: AnyText on `test_id` | 0.942 / 0.942 / 0.970 | 0.981 / 0.977 / 0.973 | 0.482 |
+| T2: AIForge-Doc v1 | 0.636 / 0.664 / 0.651 | 0.703 / 0.682 / 0.707 | 0.674 |
+| T3: AIForge-Doc v2 | 0.562 / 0.583 / 0.597 | 0.716 / 0.676 / 0.739 | 0.578 |
+
+**Hypotheses** (paired group bootstrap per seed; a test is met if the mean difference is > 0 and the 95% CI
+excludes 0 in at least 2 of 3 seeds):
+
+| | T1 (AnyText) | T2 (AIForge v1) | T3 (AIForge v2) |
+|---|---|---|---|
+| **H2**: B − A | +0.026, met (2/3) | +0.047, met (2/3) | +0.130, met (3/3) |
+| **H1**: B − TruFor | +0.496, met (3/3) | +0.023, **not met** (0/3) | +0.132, met (3/3) |
+
+What this means:
+- Training on generative edits transfers to unseen generators better than training on traditional edits, on all
+  three test sets, and the gap is largest on the newest generator (GPT-image-2, T3).
+- On AIForge-Doc v1, B is not significantly better than zero-shot TruFor.
+- Absolute performance drops sharply outside our own pipeline: B goes from 0.97–0.98 on T1 to 0.68–0.74 on
+  AIForge-Doc and catches 22–33% of edited pages at a 2–4% false-alarm rate. False alarms on authentic pages stay
+  near the dev budget, so the dev thresholds transfer; detection rate is what falls.
+- Dev ablations (fixed-length training, small-box oversampling; seed 0) leave overall dev AUROC unchanged and
+  lift B on small boxes by about +0.05 (handoff section 10). They did not change the frozen models.
 
 ## Reproducibility
 ```bash
@@ -176,7 +213,9 @@ src/models/     ELA baseline, SegFormer
 src/training/   crop dataset, training loop
 src/evaluation/ metrics (bootstrap CIs), evaluate.py, compare.py (paired A vs B), predict.py (inference)
 notebooks/      00 GPU runbook (Colab), 01 data exploration
-scripts/        toy-data generator, make_tables.py (README/slide tables from results JSON)
+scripts/        toy-data generator, build_final_dataset.py, convert_aiforge.py (T2/T3), run_t2_t3.sh,
+                compare_t2_t3.py, make_tables.py (README/slide tables from results JSON)
+docs/           interim_handoff.md (full record), freeze.md (agreed T2/T3 protocol), filter_rule.md, threshold_rule.md
 tests/          unit tests (geometry, registry, ROI, editors, QC, CORD parsing, diffusion geometry)
 slides/         proposal / midterm / final (PPTX + PDF)
 data/ results/ visuals/   samples + metadata / metrics, predictions, logs / figures
