@@ -1,0 +1,64 @@
+{
+  "field_amount": {
+    "doc_id": "cord:test:0015",
+    "original": "TOTAL 63.000",
+    "target": "TOTAL 65.000"
+  },
+  "field_item": {
+    "doc_id": "cord:test:0022",
+    "original": "[MD] SOFT STEAMED CHOCOCA",
+    "target": "CUSTARD BRIOCHE"
+  },
+  "pipeline": {
+    "sample_id": "cord_test_0070__anytext",
+    "edit": "222.000 -> 228.000",
+    "A": {
+      "score": 0.3631671667098999,
+      "threshold": 0.6573233008384706,
+      "flagged": false
+    },
+    "B": {
+      "score": 1.0,
+      "threshold": 0.7374944090843202,
+      "flagged": true
+    }
+  },
+  "errors": {
+    "miss_digit": {
+      "sample_id": "cord_test_0014__anytext",
+      "score": 0.008891056291759014,
+      "threshold": 0.7374944090843202,
+      "edit": "1 -> 7",
+      "role": "quantity",
+      "size_bin": "small",
+      "box_px": 500
+    },
+    "miss_small_photo": {
+      "sample_id": "cord_test_0017__anytext",
+      "score": 0.22475069761276245,
+      "threshold": 0.7374944090843202,
+      "edit": "Plastik Amook -> Snack Lestari All",
+      "role": "item_name",
+      "size_bin": "medium",
+      "box_px": 2877
+    },
+    "fa_print": {
+      "sample_id": "cord_test_0008__authentic",
+      "score": 0.9995599389076233,
+      "threshold": 0.7374944090843202,
+      "edit": " -> ",
+      "role": null,
+      "size_bin": null,
+      "box_px": null
+    },
+    "fa_stamp": {
+      "sample_id": "cord_test_0095__authentic",
+      "score": 0.984605073928833,
+      "threshold": 0.7374944090843202,
+      "edit": " -> ",
+      "role": null,
+      "size_bin": null,
+      "box_px": null
+    }
+  }
+}

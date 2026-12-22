@@ -172,7 +172,7 @@ excludes 0 in at least 2 of 3 seeds):
 | | T1 (AnyText) | T2 (AIForge v1) | T3 (AIForge v2) |
 |---|---|---|---|
 | **H2**: B − A | +0.026, met (2/3) | +0.047, met (2/3) | +0.130, met (3/3) |
-| **H1**: B − TruFor | +0.496, met (3/3) | +0.023, **not met** (0/3) | +0.132, met (3/3) |
+| **H1**: B − TruFor | +0.495, met (3/3) | +0.023, **not met** (0/3) | +0.132, met (3/3) |
 
 What this means:
 - Training on generative edits transfers to unseen generators better than training on traditional edits, on all

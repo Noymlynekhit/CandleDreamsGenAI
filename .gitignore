@@ -25,3 +25,7 @@ data/raw/aiforge_*/
 
 # manual audit sheets embed receipt crops (CORD); share directly, do not commit
 data/audit/
+
+# slide build deps
+slides/build/node_modules/
+slides/build/_candidates/

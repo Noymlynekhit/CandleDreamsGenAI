@@ -230,8 +230,9 @@ Paired group bootstrap AUROC(B) - AUROC(A) (`results/metrics/compare_fin_{dev,t1
 
 - H1 on T1-AnyText (B - TruFor, `compare_fin_h1_t1_anytext_s*.json`): +0.500 [0.480, 0.518], +0.496 [0.474, 0.517],
   +0.491 [0.463, 0.517]: TruFor is at chance (0.482), B is near ceiling.
-- Secondary on T1 at the frozen threshold: TPR A 0.817/0.870/0.922, B 0.913/0.939/0.948; FPR A 0.070/0.026/0.009,
-  B 0.061/0.009/0.026; pixel F1 A 0.648/0.686/0.764, B 0.824/0.803/0.834.
+- Secondary on T1 at the frozen threshold: TPR A 0.843/0.843/0.904, B 0.930/0.930/0.930; FPR A 0.070/0.026/0.009,
+  B 0.061/0.009/0.026 (corrected 22 Dec: the TPR values first written here, A 0.817/0.870/0.922 and B
+  0.913/0.939/0.948, are TPR at 5% FPR read off the test ROC, not TPR at the frozen threshold); pixel F1 A 0.648/0.686/0.764, B 0.824/0.803/0.834.
 - Compared with the interim models (CORD only, section 6), T1-AnyText AUROC is a bit lower for both conditions
   (interim A 0.953-0.965, B 0.983-0.992) and the B - A gap is about the same on average (+0.026 vs +0.028 interim
   mean of per-seed differences), but seed 2 is now at 0. T1 is CORD-only, so adding WildReceipt/SROIE dilutes
