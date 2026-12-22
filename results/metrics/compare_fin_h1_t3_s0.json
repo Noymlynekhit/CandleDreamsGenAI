@@ -1,0 +1,37 @@
+{
+  "a": "results\\predictions\\trufor_t3.csv",
+  "b": "results\\predictions\\finB_s0_t3.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.13818524871355053,
+    "ci_low": 0.10037816631928936,
+    "ci_high": 0.1785929274668291,
+    "n_boot_ok": 2000,
+    "n_pages": 1080
+  },
+  "by_editor": {
+    "openai-gpt-image-2": {
+      "point": 0.13818524871355053,
+      "ci_low": 0.10037816631928936,
+      "ci_high": 0.1785929274668291,
+      "n_boot_ok": 2000,
+      "n_pages": 1080
+    }
+  },
+  "by_size": {
+    "large": {
+      "point": 0.18678268834440126,
+      "ci_low": 0.13950262938742297,
+      "ci_high": 0.23349937418273717,
+      "n_boot_ok": 2000,
+      "n_pages": 947
+    },
+    "medium": {
+      "point": -0.0068762816131235915,
+      "ci_low": -0.06609391778498905,
+      "ci_high": 0.0524432722484992,
+      "n_boot_ok": 2000,
+      "n_pages": 683
+    }
+  }
+}

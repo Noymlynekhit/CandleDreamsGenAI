@@ -1,0 +1,44 @@
+{
+  "a": "results\\predictions\\trufor_t2_noT1.csv",
+  "b": "results\\predictions\\finB_s0_t2_noT1.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.015691222881269673,
+    "ci_low": -0.022578697840617275,
+    "ci_high": 0.052241690076660637,
+    "n_boot_ok": 2000,
+    "n_pages": 1233
+  },
+  "by_editor": {
+    "gemini-nano": {
+      "point": 0.011419212223253039,
+      "ci_low": -0.025780777311202586,
+      "ci_high": 0.04966957873139666,
+      "n_boot_ok": 2000,
+      "n_pages": 1188
+    },
+    "qwen-inpaint": {
+      "point": 0.07777777777777783,
+      "ci_low": -0.02135567929778094,
+      "ci_high": 0.17901599144951474,
+      "n_boot_ok": 2000,
+      "n_pages": 579
+    }
+  },
+  "by_size": {
+    "large": {
+      "point": -0.0027535150182558255,
+      "ci_low": -0.045776611845369235,
+      "ci_high": 0.036948571281240364,
+      "n_boot_ok": 2000,
+      "n_pages": 1091
+    },
+    "medium": {
+      "point": 0.08804135675476077,
+      "ci_low": 0.03044120453041378,
+      "ci_high": 0.14417173867194838,
+      "n_boot_ok": 2000,
+      "n_pages": 676
+    }
+  }
+}

@@ -1,0 +1,29 @@
+C:\Users\super\Desktop\GenAI project\finshield-ai\.venv\Lib\site-packages\timm\models\layers\__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+{
+ "n": 1278,
+ "n_pos": 728,
+ "auroc": 0.6738998501498502,
+ "auprc": 0.6826321033290592,
+ "tpr_at_fpr5": 0.08104395604395605,
+ "threshold": 0.8989121317863464,
+ "f1": 0.7478656801365965,
+ "fpr": 0.6763636363636364,
+ "fnr": 0.09752747252747253,
+ "pixel_f1": 0.2176379754280554,
+ "iou": 0.16177490714960843,
+ "hit_rate": 0.9958791208791209,
+ "fp_pixel_rate": 0.5011033151532571,
+ "native_auroc": 0.6138711288711288,
+ "native_auroc_ci": {
+  "point": 0.6138711288711288,
+  "ci_low": 0.5812414418475421,
+  "ci_high": 0.6441239262790557,
+  "n_boot_ok": 1000
+ },
+ "native_auroc_by_editor": {
+  "gemini-nano": 0.6144573488185822,
+  "qwen-inpaint": 0.6053771760154739
+ }
+}
+by editor: {'gemini-nano': 0.673, 'qwen-inpaint': 0.694}

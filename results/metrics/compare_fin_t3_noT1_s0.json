@@ -1,0 +1,37 @@
+{
+  "a": "results\\predictions\\finA_s0_t3_noT1.csv",
+  "b": "results\\predictions\\finB_s0_t3_noT1.csv",
+  "statistic": "AUROC(B) - AUROC(A)",
+  "overall": {
+    "point": 0.15644062309146967,
+    "ci_low": 0.11947614743167286,
+    "ci_high": 0.19405619340519634,
+    "n_boot_ok": 2000,
+    "n_pages": 1043
+  },
+  "by_editor": {
+    "openai-gpt-image-2": {
+      "point": 0.15644062309146967,
+      "ci_low": 0.11947614743167286,
+      "ci_high": 0.19405619340519634,
+      "n_boot_ok": 2000,
+      "n_pages": 1043
+    }
+  },
+  "by_size": {
+    "large": {
+      "point": 0.211456040773775,
+      "ci_low": 0.17399283499568313,
+      "ci_high": 0.2517742444601542,
+      "n_boot_ok": 2000,
+      "n_pages": 922
+    },
+    "medium": {
+      "point": -0.01997245179063356,
+      "ci_low": -0.07850653668534174,
+      "ci_high": 0.03361861710007504,
+      "n_boot_ok": 2000,
+      "n_pages": 655
+    }
+  }
+}

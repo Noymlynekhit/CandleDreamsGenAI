@@ -72,7 +72,7 @@ Paired A vs B difference (H2 statistic) and tables:
 | Error-analysis slide | both | overlays already saved in `results/error_analysis/<run>/` (worst FN/FP per run); pick 3-4 and explain |
 | EDA interpretations (one sentence per plot) | both | `visuals/result_figures/eda_interim_v1/summary.md` TODO lines |
 | ≥ 3 papers table, completion plan slides | both | interim guide parts 2 and 6; `slides/` has only a README so far |
-| AIForge-Doc T2/T3 evaluation | later, both agree first | sealed. Needs a converter (AIForge metadata + masks -> our `metadata.jsonl` schema, like `t1_anytext_eval`) before `evaluate.py` can read it; not written yet |
+| AIForge-Doc T2/T3 evaluation | Sean | done 22 Dec after the freeze was agreed (section 11): H2 met on T2 and T3, H1 met on T3 but not on T2 |
 | Restore the train budget for the final | later | add WildReceipt/SROIE receipts not in any AIForge test set (ban cut train to 372 receipts) |
 | Optional: lower LR / longer warm-up | later | several runs peaked at epoch 0-3; tune on dev only, same change for A and B. Dev ablations (fixed length, small-box oversampling) done 22 Dec: section 10 |
 
@@ -272,3 +272,59 @@ Reading:
 - Limits: one seed, dev only, small-box edits are 82 of 624 edited dev pages, and dev was also used to pick the
   final checkpoints. These are design hints for future work, not results; the frozen final models stay the
   early-stopped ones in section 9.
+
+## 11. AIForge-Doc T2/T3, opened once after the freeze (22 Dec)
+
+Protocol `docs/freeze.md` (agreed by both, committed f88dec3 before any AIForge image was converted). Sets built by
+`scripts/convert_aiforge.py` (receipts only, 1,000 px wide): **T2** = v1 TestingSet, 728 edits (gemini-nano 681,
+qwen-inpaint 47) + 550 v1 authentic (CORD 168, WildReceipt 382; v1 has no SROIE authentic); **T3** = v2
+TestingSet, 530 edits (openai-gpt-image-2) + the same 550 v1 authentic (option a). Run with
+`scripts/run_t2_t3.sh` (frozen dev thresholds, `--threshold-from`), tests with `scripts/compare_t2_t3.py`.
+Files: `results/metrics/{finA,finB}_s*_{t2,t3}.json`, `trufor_{t2,t3}.json`,
+`compare_fin[_h1]_{t2,t3}[_noT1]_s*.json`, summary `results/tables/final/t2_t3_compare.csv`.
+
+| page AUROC | A s0 / s1 / s2 | B s0 / s1 / s2 | TruFor (native score) |
+|---|---|---|---|
+| T2 (v1) | 0.636 / 0.664 / 0.651 | 0.703 / 0.682 / 0.707 | 0.674 (0.614) |
+| T3 (v2) | 0.562 / 0.583 / 0.597 | 0.716 / 0.676 / 0.739 | 0.578 (0.546) |
+
+Paired group bootstrap, per seed, 95% CI (rule: mean > 0 and CI excludes 0 in >= 2/3 seeds):
+
+| test | set | s0 | s1 | s2 | mean | verdict |
+|---|---|---|---|---|---|---|
+| **H2** B - A | T2 all | +0.067 [+0.036, +0.099] | +0.018 [-0.011, +0.047] | +0.056 [+0.029, +0.084] | +0.047 | **met (2/3)** |
+| H2 B - A | T2 no T1 receipts | +0.059 [+0.027, +0.093] | +0.014 [-0.016, +0.043] | +0.052 [+0.024, +0.080] | +0.042 | met (2/3) |
+| **H2** B - A | T3 all | +0.154 [+0.120, +0.189] | +0.093 [+0.061, +0.125] | +0.142 [+0.110, +0.174] | +0.130 | **met (3/3)** |
+| H2 B - A | T3 no T1 receipts | +0.156 [+0.119, +0.194] | +0.097 [+0.062, +0.133] | +0.143 [+0.109, +0.179] | +0.132 | met (3/3) |
+| **H1** B - TruFor | T2 all | +0.029 [-0.007, +0.065] | +0.008 [-0.029, +0.046] | +0.033 [-0.003, +0.068] | +0.023 | **not met (0/3)** |
+| H1 B - TruFor | T2 no T1 receipts | +0.016 [-0.023, +0.052] | -0.003 [-0.044, +0.035] | +0.021 [-0.013, +0.056] | +0.011 | not met (0/3) |
+| **H1** B - TruFor | T3 all | +0.138 [+0.100, +0.179] | +0.098 [+0.058, +0.136] | +0.161 [+0.124, +0.199] | +0.132 | **met (3/3)** |
+| H1 B - TruFor | T3 no T1 receipts | +0.140 [+0.098, +0.182] | +0.098 [+0.057, +0.140] | +0.159 [+0.120, +0.198] | +0.132 | met (3/3) |
+
+Secondary (frozen dev thresholds):
+- Authentic false alarms stayed near the dev budget: FPR A 0.045/0.055/0.022, B 0.040/0.027/0.024 on both sets
+  (same 550 pages). TruFor's dev threshold does not transfer (FPR 0.676).
+- Few edits are caught: TPR on T2 A 0.14-0.17, B 0.25-0.33; on T3 A 0.13-0.14, B 0.22-0.33.
+- Localisation (pixel F1 on edited pages): T2 A 0.07-0.11, B 0.14-0.24, TruFor 0.22; T3 A 0.05-0.09,
+  B 0.14-0.26, TruFor 0.06.
+- Per generator (T2): gemini-nano A 0.63-0.65, B 0.67-0.70; qwen-inpaint (47 edits) A 0.79-0.84, B 0.78-0.85,
+  i.e. no B advantage on Qwen.
+- Size: AIForge boxes are all medium or large (no small bin); role: most AIForge field names map to "other"
+  (T2 548/728), so the per-role split is not informative.
+
+Exploratory, not declared in the freeze (computed from the prediction CSVs + `metadata.jsonl` source field):
+the negatives mix sources (WildReceipt 382, CORD 168, no SROIE), so pooled AUROC partly measures how a model
+scores each receipt dataset. Within CORD (CORD edits vs CORD authentic) B stays close to its pooled CORD value
+(T2 0.85/0.78/0.86 vs 0.86/0.83/0.90 pooled) while TruFor falls from 0.85 to 0.53, so part of TruFor's T2
+signal is a source effect. On WildReceipt every model is weak (B 0.60-0.64, A 0.57-0.61 within source).
+
+Reading:
+- H2 holds on all three test sets (T1-AnyText, T2, T3), on both declared subsets: training on generative edits
+  transfers to unseen generators better than training on traditional edits, and the gap grows with the newest
+  generator (T3 +0.13).
+- H1 holds on T1 and T3 but **not on T2**: on AIForge v1, B is not significantly better than zero-shot TruFor.
+- In absolute terms the detectors do not transfer well to AIForge-Doc (B 0.68-0.74 page AUROC, 22-33% of
+  edits caught at 2-4% false alarms), against 0.97-0.98 on T1-AnyText. AIForge edits come from other generators
+  and AIForge's own editing pipeline, unlike the edits we train on and the AnyText edits of T1 (both made by our
+  pipeline on our receipts), so T1 overstates performance on edits made elsewhere.
+- No number here was used to change anything; per the freeze these are final.

@@ -1,0 +1,18 @@
+W1222 11:43:56.820000 34468 .venv\Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+{
+ "n": 1278,
+ "n_pos": 728,
+ "auroc": 0.6358666333666334,
+ "auprc": 0.6970324256865608,
+ "tpr_at_fpr5": 0.14285714285714285,
+ "threshold": 0.6573233008384706,
+ "f1": 0.24065420560747663,
+ "fpr": 0.045454545454545456,
+ "fnr": 0.8585164835164835,
+ "pixel_f1": 0.06596269227347723,
+ "iou": 0.052110183868358924,
+ "hit_rate": 0.29532967032967034,
+ "fp_pixel_rate": 0.0004473962475973306
+}
+by editor: {'gemini-nano': 0.625, 'qwen-inpaint': 0.787}
