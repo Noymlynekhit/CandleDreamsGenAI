@@ -57,7 +57,7 @@ def main() -> None:
     # baselines measured on the INTERIM dev set (153 pages), reported as such
     out["interim_dev"] = {"ELA": page("ela_dev"), "TruFor": page("trufor_dev")}
 
-    # verdicts with the pre-registered rule: mean > 0 and CI excludes 0 in >= 2 of 3 seeds
+    # verdicts with the rule of docs/freeze.md (written 15 Dec, before the final models were trained): mean > 0 and CI excludes 0 in >= 2 of 3 seeds
     def verdict(ds: list[dict]) -> dict:
         mean = float(np.mean([d["d"] for d in ds]))
         k = sum(d["lo"] > 0 for d in ds)
@@ -109,6 +109,32 @@ def main() -> None:
         within[run] = {"cord_within": roc_auc_score(cord.label, cord.score),
                        "cord_vs_all_negatives": roc_auc_score(allneg.label, allneg.score)}
     out["t2_source_check"] = within
+
+    # receipts that have a real page AND both matched edits (the others are real-only pages)
+    eds: dict[str, set] = {}
+    for r in all_rows:
+        eds.setdefault(r["doc_id"], set()).add(r["editor"])
+    out["data"]["receipts_with_both_edits"] = sum({"none", "text_rerender", "glyph_sdxl_inpaint"} <= e
+                                                  for e in eds.values())
+
+    # T1 on the OCR-readable AnyText edits only (the endpoint named as primary at the midterm), final models
+    any_meta = [json.loads(x) for x in open(ROOT / "data/processed/heldout_anytext_test/metadata.jsonl", encoding="utf-8")]
+    readable = {r["sample_id"] for r in any_meta if r["label"] == "tampered" and r["qc"]["ocr_cer_target"] is not None
+                and r["qc"]["ocr_cer_target"] <= 0.2}
+    from src.evaluation.metrics import paired_auroc_diff_ci
+    rd = []
+    for s in range(3):
+        a, b = (pd.read_csv(ROOT / f"results/predictions/fin{c}_s{s}_t1_anytext.csv") for c in "AB")
+        j = a.merge(b[["sample_id", "score"]], on="sample_id", suffixes=("_a", "_b"))
+        j = j[(j.label == 0) | j.sample_id.isin(readable)]
+        c = paired_auroc_diff_ci(j.label, j.score_a, j.score_b, j.group_id, n_boot=2000)
+        rd.append({"d": c["point"], "lo": c["ci_low"], "hi": c["ci_high"], "n_edits": int(j.label.sum()),
+                   "A": roc_auc_score(j.label, j.score_a), "B": roc_auc_score(j.label, j.score_b)})
+    out["t1_readable"] = {"runs": rd, **verdict(rd)}
+
+    # the interim (midterm) models on the same T1 pages: T1 was already looked at on 30 Nov
+    out["interim_t1"] = {c: [page(f"seg{c}_s{s}_t1_anytext")["auroc"] for s in range(3)] for c in "AB"}
+    out["latency"] = jl(M / "latency.json")  # scripts/measure_latency.py
 
     dest = ROOT / "slides/build/slide_data.json"
     dest.write_text(json.dumps(out, indent=1, default=float))

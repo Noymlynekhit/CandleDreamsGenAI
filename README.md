@@ -174,6 +174,11 @@ excludes 0 in at least 2 of 3 seeds):
 | **H2**: B − A | +0.026, met (2/3) | +0.047, met (2/3) | +0.130, met (3/3) |
 | **H1**: B − TruFor | +0.495, met (3/3) | +0.023, **not met** (0/3) | +0.132, met (3/3) |
 
+T1 is a **development check, not a sealed test**: it was first scored on 30 Nov with the interim models, its errors
+helped plan later changes, and the final models were scored on it before the freeze. T2 and T3 were opened once,
+after the freeze. On only the 39 OCR-readable T1 edits (the primary T1 endpoint named at the midterm) H2 has the
+same direction but is **not met**: mean +0.023, CI excludes 0 in 0/3 seeds.
+
 What this means:
 - Training on generative edits transfers to unseen generators better than training on traditional edits, on all
   three test sets, and the gap is largest on the newest generator (GPT-image-2, T3).

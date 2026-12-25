@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "split": "dev",
+  "n_pages": 40,
+  "page_px_median": [
+    1000,
+    1333
+  ],
+  "models": {
+    "segformer": {
+      "median_s": 0.17132754996418953,
+      "p90_s": 0.3060341999982484,
+      "max_s": 1.1126810000278056,
+      "peak_vram_gb": 4.2097392082214355
+    }
+  }
+}

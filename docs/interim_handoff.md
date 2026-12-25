@@ -74,7 +74,7 @@ Paired A vs B difference (H2 statistic) and tables:
 | Share data + checkpoints (list below) | Sean | only needed if Noy re-runs anything locally; Sean ran every experiment on his PC |
 | TruFor zero-shot baseline | Sean | done 15 Dec (section 7): chance on dev (0.486) and T1-AnyText (0.482) |
 | **Manual edit audit** | Sean | **not used for the filter (21 Dec)**: Sean's single rating read "Wrong text" as "text was changed" (all 59 OCR-readable A edits rated wrong, incl. exact matches), so the train filter is OCR-only, CER <= 0.2 (`docs/filter_rule.md`). Sheet built 15 Dec: 200 blinded train edits, stratified by A/B x OCR-readable x role x size (`results/audit/audit_v1_key.csv`; raters must not open it). Each rater opens `data/audit/audit_v1_sheet.html` (25 MB, git-ignored, share directly), rates all 200, exports the CSV into `results/audit/`. Then `python -m src.evaluation.audit score --ratings results/audit/audit_v1_ratings_*.csv` -> kappa + label rates. Kept for the record only; it did not set any filter |
-| **Final slides / report** | both | **open**: results in sections 9-11; check the course guide for the final format. `slides/` has the midterm deck only |
+| **Final slides / report** | both | deck built (`slides/final.pptx`, `final.pdf`, speaker notes), checked against the course guide 25 Dec; **open**: Sean's and Noy's review, who presents what |
 | Error-analysis slide | both | **open**: overlays saved locally in `results/error_analysis/<run>/` (worst FN/FP per run, incl. T2/T3; git-ignored); pick 3-4 and explain |
 | EDA interpretations (one sentence per plot) | both | **open**: one TODO line left in `visuals/result_figures/eda_interim_v1/summary.md` |
 | ≥ 3 papers table | both | **open**: interim guide part 2; the README's related-work table lists the candidates |
@@ -239,6 +239,12 @@ Paired group bootstrap AUROC(B) - AUROC(A) (`results/metrics/compare_fin_{dev,t1
   in-domain training; this is a candidate explanation, not tested.
 - These are dev/T1 numbers only. T2/T3 (AIForge-Doc) stay sealed until the freeze is agreed (`docs/freeze.md`).
 - TruFor's dev row in `results/tables/final/overall.md` is on the interim dev set (153 pages), not final_v1 dev.
+- **T1 on the 39 OCR-readable AnyText edits only** (the primary T1 endpoint of `configs/generate_heldout_anytext.yaml`
+  and the midterm; added 25 Dec from the saved predictions, `t1_readable` in `slides/build/slide_data.json`):
+  AUROC A 0.957/0.944/0.966, B 0.988/0.976/0.973; B - A +0.031 [-0.002, +0.075], +0.032 [-0.017, +0.083],
+  +0.007 [-0.042, +0.054], mean +0.023: **H2 not met there (0/3)**. Same direction as on all 115 edits.
+- T1 is a development check, not a sealed test: first scored 30 Nov (interim models), its errors guided changes, and
+  the final models were scored on it on 22 Dec before the freeze commit. Only T2/T3 were opened once after the freeze.
 
 ## 10. Dev ablations (seed 0, dev only, 22 Dec)
 
